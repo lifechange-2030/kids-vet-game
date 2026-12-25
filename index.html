@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<!-- 열세 가지 직업체험 게임 가운데 하나를 고르는 메인 화면 -->
+<!-- 열네 가지 직업체험 게임 가운데 하나를 고르는 메인 화면 -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -15,20 +15,21 @@ html,body { height:100%; }
 body { --ink:#1f2850; min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(18px,4vh,38px); padding:20px; background:#ffd76a; color:var(--ink); font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif; word-break:keep-all; user-select:none; -webkit-user-select:none; }
 h1 { font-size:clamp(38px,min(7vw,9vh),84px); font-weight:900; letter-spacing:-.04em; line-height:1.05; text-align:center; }
 nav { width:min(1240px,100%,150vh - 290px); display:grid; grid-template-columns:repeat(10,1fr); gap:clamp(10px,1.3vw,20px); }
-a:nth-child(11) { grid-column-start:3; }
+a:nth-child(11) { grid-column-start:2; }
 a { grid-column-end:span 2; display:flex; flex-direction:column; color:inherit; text-decoration:none; border:5px solid var(--ink); border-radius:24px; overflow:hidden; background:#fff; box-shadow:0 7px 0 var(--ink); touch-action:manipulation; }
 a:active { transform:translateY(7px); box-shadow:0 2px 0 var(--ink); }
 a:focus-visible { outline:6px solid #3f7de0; outline-offset:4px; }
 svg { display:block; width:100%; height:auto; }
 b { font-size:clamp(15px,min(1.75vw,2.2vh),24px); font-weight:900; letter-spacing:-.03em; padding:11px 4px 0; text-align:center; }
 span { font-size:clamp(13px,min(1.4vw,1.8vh),18px); font-weight:700; padding:2px 4px 14px; text-align:center; }
-@media (orientation:portrait) { nav { grid-template-columns:repeat(8,1fr); width:min(900px,100%,72vh); } a:nth-child(11) { grid-column-start:auto; } a:nth-child(13) { grid-column-start:4; } }
-@media (orientation:portrait) and (max-width:700px) { body { justify-content:flex-start; } nav { grid-template-columns:repeat(4,1fr); width:100%; } a:nth-child(13) { grid-column-start:2; } }
+@media (orientation:portrait) { nav { grid-template-columns:repeat(8,1fr); width:min(900px,100%,72vh); } a:nth-child(11) { grid-column-start:auto; } a:nth-child(13) { grid-column-start:3; } }
+@media (orientation:portrait) and (max-width:700px) { body { justify-content:flex-start; } nav { grid-template-columns:repeat(4,1fr); width:100%; } a:nth-child(13) { grid-column-start:auto; } }
 </style>
 </head>
 <body>
 <h1>오늘은 뭐가 될까?</h1>
 <nav>
+<a href="ballet/index.html"><svg viewBox="0 0 340 260" aria-hidden="true"><rect width="340" height="260" fill="#c9b2f2"/><path d="M170-20L40 260h260z" fill="#fff" opacity=".28"/><path d="M0 0h62q-14 120-40 200H0zM340 0h-62q14 120 40 200h22z" fill="#d8456b"/><path d="M0 214h340v46H0z" fill="#d99a6c"/><g stroke="#43224f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M170 150v76" fill="none" stroke-width="22"/><path d="M170 150v76" stroke="#ffd9e3" stroke-width="11"/><path d="M174 152l44 22-40 20" fill="none" stroke-width="22"/><path d="M174 152l44 22-40 20" fill="none" stroke="#ffd9e3" stroke-width="11"/><path d="M152 100q-54-38-10-84M188 100q54-38 10-84" fill="none" stroke-width="20"/><path d="M152 100q-54-38-10-84M188 100q54-38 10-84" fill="none" stroke="#ffdcc0" stroke-width="9"/><path d="M86 146q84-34 168 0-20 28-84 28t-84-28z" fill="#ffc3da"/><path d="M150 96q20 10 40 0l-6 52h-28z" fill="#ff8fb8"/><circle cx="170" cy="34" r="11" fill="#5a3340"/><circle cx="170" cy="62" r="27" fill="#5a3340"/></g><path d="M149 62q21-16 42 0 2 24-21 25-23-1-21-25z" fill="#ffdcc0"/><path d="M161 67v2M179 67v2M165 78q5 4 10 0" stroke="#43224f" stroke-width="5" stroke-linecap="round" fill="none"/></svg><b>발레리나</b><span>빙글빙글 발레단</span></a>
 <a href="chef/index.html"><svg viewBox="0 0 340 260" aria-hidden="true"><rect width="340" height="260" fill="#ffcf87"/><path d="M0 206h340v54H0z" fill="#c9743f"/><g stroke="#4a2318" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M112 206l18-30 16 14 24-34 24 34 16-14 18 30z" fill="#ff7a2e"/><path d="M252 128l66-30" stroke-width="22"/><path d="M252 128l66-30" stroke="#8a5636" stroke-width="10"/><path d="M74 122h192c-4 48-40 66-96 66s-92-18-96-66z" fill="#5a5664"/><ellipse cx="170" cy="122" rx="96" ry="17" fill="#3d3a44"/><path d="M86 74l46-24 10 22-46 22z" fill="#ff9a3c"/><path d="M88 74l-20-6M88 80l-16 8" stroke="#5fb85a" stroke-width="9"/><circle cx="178" cy="42" r="24" fill="#ff5a4a"/><path d="M168 20l10 8 10-8" fill="none" stroke="#5fb85a"/><path d="M214 84c4-30 44-34 52-6-14 20-38 22-52 6z" fill="#7cc95a"/></g></svg><b>요리사</b><span>지글지글 주방</span></a>
 <a href="cartoon/index.html"><svg viewBox="0 0 340 260" aria-hidden="true"><rect width="340" height="260" fill="#8fd0ff"/><g stroke="#22203a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M44 34h252v192H44z" fill="#fff"/><path d="M60 50h104v160H60z" fill="#ffe25a"/><path d="M180 50h100v70H180z" fill="#ff9bc4"/><path d="M180 136h100v74H180z" fill="#c9f0f0"/><path d="M78 118l-2-44 26 20h22l26-20-2 44c10 38-6 58-35 58s-45-20-35-58z" fill="#ff9a3c"/><path d="M96 130v8M130 130v8M104 152q9 9 18 0" fill="none"/><path d="M230 58l8 16 20-6-8 18 18 10-22 4-2 14-14-12-18 8 6-18-16-12 22-2z" fill="#ff4a5e" stroke-width="5"/><path d="M196 190q18-34 34-10t34-18" fill="none"/><path d="M262 164l44-58 20 16-44 58-26 10z" fill="#4aa8f0"/></g></svg><b>만화가</b><span>쓱싹 만화방</span></a>
 <a href="youtuber/index.html"><svg viewBox="0 0 340 260" aria-hidden="true"><rect width="340" height="260" fill="#ff9db5"/><path d="M0 206h340v54H0z" fill="#ffd0dc"/><g stroke="#1f2850" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><rect x="48" y="44" width="244" height="150" rx="22" fill="#ffd23e"/><path d="M170 119L60 46h60zM170 119l50-73h60zM170 119L50 190v-50zM170 119l120 71v-50z" fill="#ffe58a" stroke="none"/><rect x="48" y="44" width="244" height="150" rx="22" fill="none"/><circle cx="170" cy="119" r="50" fill="#e8433a"/><path d="M155 94l40 25-40 25z" fill="#fff"/><path d="M66 222h208" stroke-width="16"/><path d="M66 222h120" stroke="#e8433a" stroke-width="8"/><circle cx="190" cy="222" r="13" fill="#fff"/></g><path d="M282 60c-26-17-19-36 0-29 19-7 26 12 0 29z" fill="#ff5470" stroke="#1f2850" stroke-width="5" transform="translate(12 -4)"/></svg><b>유튜버</b><span>떴다! 내 채널</span></a>

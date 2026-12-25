@@ -21,7 +21,7 @@ const song = (a, type, vol = .12, gap = .08) => a.forEach((f, i) => tone(f, .18,
 let sayT = -9;
 function say(t) { sayT = T; if (!S.sound || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t), v = speechSynthesis.getVoices().find(v => /^en[-_]US/.test(v.lang)); u.lang = 'en-US'; if (v) u.voice = v; u.rate = .8; speechSynthesis.speak(u); } catch (e) { /* 소리를 못 내면 글자로 보여 준다 */ } }
 const canTalk = () => S.sound && !!window.speechSynthesis && speechSynthesis.getVoices().some(v => /^en/.test(v.lang)); // 영어 목소리가 없으면 글자를 바로 보여 준다
-function music(dt) { if (!au || !S.sound || !game || game.end || paused || mode !== 'play') return; beatT -= dt; if (beatT > 0) return; const quiet = T - sayT < 2 ? .35 : 1; beatT = game.left < 12 ? .13 : SKIN.tempo; tone(SKIN.bass[beat % SKIN.bass.length], .13, .05 * quiet); const l = SKIN.lead[beat % SKIN.lead.length]; if (beat % 32 > 7 && l) tone(l, .11, .022 * quiet); beat++; }
+function music(dt) { if (!au || !S.sound || !game || game.end || paused || mode !== 'play') return; beatT -= dt; if (beatT > 0) return; const quiet = T - sayT < 2 ? .35 : 1; if ((SKIN.own || []).includes(game.now.k)) return; /* own: 자기 음악이 있는 놀이 */ beatT = game.left < 12 ? .13 : SKIN.tempo; tone(SKIN.bass[beat % SKIN.bass.length], .13, .05 * quiet); const l = SKIN.lead[beat % SKIN.lead.length]; if (beat % 32 > 7 && l) tone(l, .11, .022 * quiet); beat++; }
 const buzz = ms => { if (navigator.vibrate) navigator.vibrate(ms); };
 const often = (k, gap) => { if (T - (soundT[k] || -9) < gap) return false; soundT[k] = T; return true; }; // 같은 소리가 겹쳐 시끄럽지 않게
 
@@ -40,6 +40,7 @@ const REACT = {
   pop: e => { tone(360 + e.n * 45, .13, .11, 'triangle', 0, 200 + e.n * 30); if (e.n) burst(e.x + CX, e.y + CY, 7, PARTY, 260); if (e.n > 2) pop(`${e.n}`, e.x + CX, e.y + CY, 36); },
   bub: e => tone(200 + e.u * 420 + Math.random() * 60, .07, .1, 'sine', 0, 320 + e.u * 500), whoosh: () => { puff(.5, 1500, .3); tone(300, .4, .08, 'triangle', 0, 900); }, say: e => say(e.t),
   dab: e => { if (often('dab', .1)) { puff(.05, 900 + Math.random() * 500, .13); burst(e.x + CX, e.y + CY, 1, ['#fff'], 90); } }, pat: e => { tone(480 + e.n * 130, .1, .11, 'sine'); puff(.05, 1500, .15); burst(e.x + CX, e.y + CY, 6, ['#ffb3c6', '#fff'], 180); }, photo: e => { S.photos = [{ id: Object.keys(G.ROUNDS).find(k => G.ROUNDS[k] === game.round), look: e.look }, ...(S.photos || [])].slice(0, 2); save(); tone(1800, .05, .14, 'square'); puff(.12, 4000, .3); shake = 6; pop('찰칵!', CX, 230, 64, '#ffe25a'); burst(CX, 330, 20, PARTY, 420); },
+  note: e => tone(e.f, e.low ? .12 : .2, e.low ? .09 : .13, e.low ? 'triangle' : 'square'),
   boom: e => { puff(.5, 900, .4); song([523, 659, 784, 1047], 'square', .1, .06); shake = 14; pop(e.s, e.x + CX, e.y + CY - 40, 60, '#ffe25a'); for (let i = 0; i < 3; i++) burst(e.x + CX, e.y + CY, 18, PARTY, 520); buzz(50); },
   game: e => { song([659, 880, 1175].slice(0, e.g), 'triangle', .11, .07); pop(['잘했어요!', '멋져요!', '완벽해요!'][e.g - 1], CX, 250, 62, '#ffe25a'); touchT = T; }, open: () => { touchT = T; }, enter: () => { tone(988, .1, .08); tone(784, .16, .08, 'triangle', .1); },
   cured: e => { S.got[game.id] = 1; if (SKIN.onRound) SKIN.onRound(game); save(); song([523, 659, 784, 1047, 1319], 'square', .1, .07); for (let i = 0; i < e.h; i++) burst(CX - 200 + i * 200, 260, 16, PARTY, 460); buzz(60); }
@@ -66,7 +67,7 @@ function pause() {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') pause(); });
 function closing() {
-  const s = game, n = G.starsOf(s), win = n > 0, earn = G.payOf(s); S.coins += earn; mode = 'end'; if (win) { S.stars[day] = Math.max(S.stars[day] || 0, n); S.open = Math.max(S.open, day + 1); delete S.fails[day]; } else S.fails[day] = (S.fails[day] || 0) + 1; save();
+  const s = game, n = G.starsOf(s), win = n > 0, earn = G.payOf(s); S.coins += earn; mode = 'end'; if (win) { S.stars[day] = Math.max(S.stars[day] || 0, n); S.open = Math.max(S.open, day + 1); delete S.fails[day]; } else S.fails[day] = (S.fails[day] || 0) + 1; if (SKIN.onEnd) SKIN.onEnd(n); save();
   song(win ? [523, 659, 784, 1047, 784, 1047] : [392, 330, 262], win ? 'square' : 'triangle', .12, .13);
   const info = `<div class="pill">${SKIN.point[1]} ${s.hearts} / ${s.cfg.need}</div>${SKIN.info ? `<div class="pill">${SKIN.info(s)}</div>` : ''}`;
   const v = popup(win ? `${starHtml(n)}<h2>${SKIN.win}</h2><div class="row"><div class="pill"><i></i>+${earn}</div>${info}</div><p class="fact">${SKIN.facts[(day - 1) % SKIN.facts.length]}</p><div class="row"><button class="btn go big" id="nx">다음</button><button class="btn" id="re">한 번 더</button><button class="btn" id="mn">처음으로</button></div>`
@@ -78,7 +79,7 @@ function closing() {
 const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 1200, y: (e.clientY - r.top) / r.height * 750 }; };
 let finger = null;
 const busy = () => mode !== 'play' || paused || game.end;
-cv.addEventListener('pointerdown', e => { wake(); if (busy() || finger !== null) return; const p = pos(e); if (p.y < 62) return; finger = e.pointerId; touchT = T; G.down(game, p.x - CX, p.y - CY); });
+cv.addEventListener('pointerdown', e => { wake(); if (busy() || finger !== null && !(SKIN.multi || []).includes(game.now.k)) return; const p = pos(e); /* multi: 두 손으로 번갈아 누르는 놀이 */ if (p.y < 62) return; finger = e.pointerId; touchT = T; G.down(game, p.x - CX, p.y - CY); });
 addEventListener('pointermove', e => { if (e.pointerId !== finger || busy()) return; const p = pos(e); touchT = T; G.move(game, p.x - CX, p.y - CY); });
 ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, e => { if (e.pointerId !== finger) return; finger = null; if (!busy()) G.up(game); }));
 
