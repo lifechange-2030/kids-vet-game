@@ -48,3 +48,4 @@ button:focus-visible { outline:5px solid #6cc4ff; outline-offset:3px; }
 .goal { display:flex; gap:12px; font-size:20px; } .goal span { background:#e9edf7; border-radius:14px; padding:6px 14px; } .goal .ok { background:#c9f0db; }
 .fact { background:#fff3cf; border-radius:18px; padding:12px 20px; }
 @media (prefers-reduced-motion:reduce) { * { animation:none !important; } }
+a.btn { color:inherit; text-decoration:none; display:flex; align-items:center; pointer-events:auto; }

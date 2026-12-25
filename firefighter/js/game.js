@@ -99,7 +99,7 @@ const UPNAME = { power: '물 세기', tank: '물탱크', ladder: '사다리 속�
 function menu() {
   mode = 'menu'; scene = drive = null; bits = []; paused = false;
   const total = STAGES.length;
-  ui.innerHTML = `<div class="menu"><h1>출동! 소방관</h1><div class="top row"><div class="pill"><i></i>${S.coins}</div><button class="btn" id="snd">${S.sound ? '소리 켬' : '소리 끔'}</button></div>
+  ui.innerHTML = `<div class="menu"><h1>출동! 소방관</h1><div class="top row"><div class="pill"><i></i>${S.coins}</div><button class="btn" id="snd">${S.sound ? '소리 켬' : '소리 끔'}</button><a class="btn" href="../index.html">다른 게임</a></div>
     <div class="map">${STAGES.map((s, i) => `<button class="node ${i + 1 === S.open ? 'now' : ''}" data-n="${i + 1}" ${i + 1 > S.open ? 'disabled' : ''}><b>${i + 1}</b>${s.name}${i + 1 < S.open ? starHtml(S.stars[i + 1] || 0) : ''}</button>`).join('')}
     <button class="node wide ${S.open > total ? 'now' : ''}" data-n="${Math.max(S.open, total + 1)}" ${S.open > total ? '' : 'disabled'}>${S.open > total ? `특급 출동 ${S.open - total}` : '8판을 깨면 특급 출동!'}</button></div>
     <div class="garage"><h2>소방차 강화</h2>${Object.keys(UPGRADES).map(k => { const lv = S.up[k], cost = UPGRADES[k][lv]; return `<div class="up"><div>${UPNAME[k]}<div class="dots">${[0, 1, 2].map(i => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div></div><button class="btn go" data-up="${k}" ${cost === undefined || S.coins < cost ? 'disabled' : ''}>${cost === undefined ? '최고' : cost}</button></div>`; }).join('')}</div></div>`;

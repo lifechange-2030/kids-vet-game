@@ -50,7 +50,7 @@ function popup(html, cls = '') {
 function title() {
   const pet = (id, x, y, w) => { const c = caseOf(id); return animalSvg(c.sp, c.look, 'happy', [], `style="left:${x}px;top:${y}px;width:${w}px;height:${w * 1.075}px"`); };
   stage.innerHTML = `<div class="title"><div class="pets">${pet('teeth', 610, 170, 250)}${pet('fat', 880, 160, 270)}${pet('hog', 590, 440, 220)}${pet('thorn', 740, 330, 330)}${pet('cheek', 1010, 470, 170)}</div>
-    <h1>꼬마<br>수의사</h1><p class="lead">단서를 모아 동물 친구가 어디가 아픈지 알아내세요.</p>
+    <a class="btn home" href="../index.html">다른 게임</a><h1>꼬마<br>수의사</h1><p class="lead">단서를 모아 동물 친구가 어디가 아픈지 알아내세요.</p>
     <div class="form">${S.name
       ? `<div class="row"><button class="btn go big" id="play">이어서 하기</button><button class="btn" id="reset">처음부터</button></div><p class="small">${esc(S.name)} 동물병원, ${S.day}일째</p>`
       : `<label for="nm">병원 이름을 지어 주세요.</label><div class="row"><input id="nm" maxlength="8" autocomplete="off" placeholder="무지개"><button class="btn go" id="play">문 열기</button></div><p class="small">진짜 이름 말고 별명으로 지어요.</p>`}</div></div>`;
