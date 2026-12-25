@@ -1,125 +1,92 @@
-// 분장 게임의 모든 그림 (캔버스에 그린다)
-const INK = '#43182f', TAU = Math.PI * 2, CX = 600, CY = 412;
-const SKIN = ['#ffdcbc', '#f3c7a0', '#d9a57e'], HAIR = ['#4a3440', '#9a623e', '#d98f45', '#6b4a8a'], ROBE = '#7fd4e8';
-const PAINT = ['#ec3a3e', '#ffd530', '#3070e2', '#ffffff'], PNAME = ['빨강', '노랑', '파랑', '하양'];
-const TUBES = [0, 1, 2, 3].map(i => ({ i, x: 972 + i % 2 * 146, y: 150 + (i >> 1) * 128 })), WASH = { x: 1045, y: 676 }, trayAt = i => ({ x: 1045, y: 190 + i * 185 });
-let g;
-
-function shape(fill, w = 5) { if (fill) { g.fillStyle = fill; g.fill(); } if (w) { g.lineWidth = w; g.strokeStyle = INK; g.stroke(); } }
-function box(x, y, w, h, r, fill, line) { g.beginPath(); g.roundRect(x, y, w, h, r); shape(fill, line); }
-function ball(x, y, r, fill, line) { g.beginPath(); g.arc(x, y, Math.max(0, r), 0, TAU); shape(fill, line); }
-function oval(x, y, a, b, fill, line) { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, TAU); shape(fill, line); }
-function text(s, x, y, size, fill = '#fff', line = 8, align = 'center') {
-  g.font = `900 ${size}px "Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif`; g.textAlign = align; g.lineJoin = 'round';
-  if (line) { g.lineWidth = line; g.strokeStyle = INK; g.strokeText(s, x, y); } g.fillStyle = fill; g.fillText(s, x, y);
+// 메이크업 게임의 그림과 말 (얼굴, 눈과 입술 확대, 화장품)
+INK = '#4a1f3d';
+const fill = c => { g.fillStyle = c; g.fillRect(-640, -370, 1280, 760); }, DK = '#2a1c2a';
+function mixc(a, b, u) { const f = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), p = f(a), q = f(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * u).toString(16).padStart(2, '0')).join(''); }
+const skinOf = r => SKINS[r.skin][0], bare = r => mixc(skinOf(r), '#d9606a', .4), curve = (p, c, w) => line(even(p), c, w);
+const wish = { shadow: r => r.shadow, liner: () => DK, lash: () => DK, brow: r => r.brow, cheek: r => r.cheek, lip: r => r.lip, base: () => true, tone: () => true };
+const lookOf = (r, steps) => Object.fromEntries(steps.map(k => [k, wish[k](r)])); // 사진 속 모습: 오늘 하는 화장만
+// ── 부분 그림 ──
+function lipPath(sm = 0) { const c = x => -sm * (x / 215) ** 2; g.beginPath(); for (let x = -215; x <= 215; x += 5) g.lineTo(x, lipTop(x) + c(x)); for (let x = 215; x >= -215; x -= 5) g.lineTo(x, lipLow(x) + c(x)); g.closePath(); }
+function lips(c, w, sm = 0, gloss) { lipPath(sm); shape(c, w); g.beginPath(); g.moveTo(-205, 28 - sm * .9); g.quadraticCurveTo(-60, 50, 0, 36); g.quadraticCurveTo(60, 50, 205, 28 - sm * .9); g.lineWidth = w * .8; g.strokeStyle = mixc(c, '#401020', .55); g.stroke(); if (gloss) { g.beginPath(); g.ellipse(55, 88, 48, 11, -.12, 0, TAU); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill(); } }
+function lidPath(x0 = -250) { g.beginPath(); for (let x = x0; x <= 250; x += 5) g.lineTo(x, lidTop(x)); for (let x = 250; x >= x0; x -= 5) g.lineTo(x, lidLow(x)); g.closePath(); }
+function lidColor(sh, two = true) { lidPath(); g.fillStyle = SHADES[sh[0]][0]; g.fill(); if (two && sh[1] !== sh[0]) { const q = g.createLinearGradient(30, 0, 170, 0), c = SHADES[sh[1]][0]; q.addColorStop(0, c + '00'); q.addColorStop(1, c); lidPath(); g.fillStyle = q; g.fill(); } }
+const LINER = even([[-236, 72], [-150, 108], [-40, 130], [70, 126], [170, 98], [232, 62], [272, 22]]);
+function shutEye(r, m, brow = true) { // 감은 눈 크게
+  if (brow) line(even(BROWS[r.brow].map(([x, y]) => [(x - 86) * 4.2, (y + 72) * 2.4 - 205])), mixc(r.hair, skinOf(r), .1), 34); lidPath(); g.fillStyle = mixc(skinOf(r), '#8a4a3a', .1); g.fill(); if (m.shadow) lidColor(m.shadow);
+  g.beginPath(); for (let x = -250; x <= 250; x += 5) g.lineTo(x, lidTop(x)); g.lineWidth = 5; g.strokeStyle = mixc(skinOf(r), '#8a4a3a', .45); g.stroke(); for (let i = 0; i < 9; i++) { const x = -200 + i * 50, y = lidLow(x); curve([[x, y], [x + x * .05, y + 24], [x + x * .16, y + (m.lash ? 52 : 34)]], m.lash || DK, m.lash ? 9 : 5); } g.beginPath(); for (let x = -250; x <= 250; x += 5) g.lineTo(x, lidLow(x)); g.lineWidth = 7; g.strokeStyle = DK; g.stroke(); if (m.liner) line(LINER, m.liner, 15);
 }
-function at(x, y, s, fn, rot = 0) { g.save(); g.translate(x, y); g.scale(s, s); if (rot) g.rotate(rot); g.lineJoin = g.lineCap = 'round'; fn(); g.restore(); }
-
-
-
-const path = (p, c, w, dash) => { g.setLineDash(dash || []); g.beginPath(); p.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.strokeStyle = c; g.lineWidth = w; g.stroke(); g.setLineDash([]); };
-// ── 소품 (d: 왼쪽 -1, 오른쪽 1) ──
-const PART = {
-  ear: d => { g.beginPath(); g.moveTo(-46, 40); g.quadraticCurveTo(-30, -30, d * 14, -58); g.quadraticCurveTo(38, -20, 46, 40); g.closePath(); shape('#ff9d4d'); g.beginPath(); g.moveTo(-22, 32); g.lineTo(d * 9, -26); g.lineTo(24, 32); g.closePath(); shape('#ffd0d8', 0); },
-  bunny: d => { g.rotate(d * .12); oval(0, 0, 30, 76, '#fff'); oval(0, 8, 14, 52, '#ffb3c6', 0); },
-  gem: () => { g.beginPath(); g.moveTo(0, -30); g.lineTo(20, 0); g.lineTo(0, 30); g.lineTo(-20, 0); g.closePath(); shape('#45d0f2', 5); ball(-5, -8, 5, '#fff', 0); },
-  nose: () => { ball(0, 0, 27, '#ff3b4e'); ball(-9, -9, 7, '#fff', 0); },
-  hat: () => { g.beginPath(); g.moveTo(-62, 52); g.lineTo(0, -72); g.lineTo(62, 52); g.closePath(); shape('#45b4f2'); for (const [x, y] of [[-20, 26], [18, 6], [30, 38]]) ball(x, y, 10, '#ffd43b', 0); ball(0, -72, 17, '#ff6fa8', 5); },
-  antenna: () => { path([[0, 50], [0, -30]], INK, 14); path([[0, 48], [0, -30]], '#c9d3e6', 5); ball(0, -40, 19, '#ff4f6d', 5); ball(-6, -46, 5, '#fff', 0); },
-  bolt: d => { box(d < 0 ? -12 : -22, -15, 34, 30, 5, '#aeb9cf', 5); box(d < 0 ? -34 : 10, -25, 24, 50, 7, '#d8dfee', 5); },
-  horn: d => { g.beginPath(); g.moveTo(-32, 50); g.quadraticCurveTo(-30, -20, d * 34, -62); g.quadraticCurveTo(d * 14 + 26, -10, 32, 50); g.closePath(); shape('#ffe08a'); path([[-24, 22], [25, 22]], INK, 5); path([[-15, -6], [23, -6]], INK, 5); },
-  crown: () => { g.beginPath(); g.moveTo(-84, 40); g.lineTo(-92, -30); g.lineTo(-46, 0); g.lineTo(0, -62); g.lineTo(46, 0); g.lineTo(92, -30); g.lineTo(84, 40); g.closePath(); shape('#bdeeff'); for (const x of [-46, 0, 46]) ball(x, 18, 9, '#fff', 4); },
-  patch: () => { path([[-210, -62], [92, 16]], INK, 9); oval(0, 0, 40, 36, INK, 0); oval(-8, -10, 14, 8, 'rgba(255,255,255,.22)', 0); },
-  pirate: () => { g.beginPath(); g.moveTo(-150, 46); g.quadraticCurveTo(-110, -70, 0, -72); g.quadraticCurveTo(110, -70, 150, 46); g.quadraticCurveTo(0, 6, -150, 46); shape('#3a3048'); ball(0, -26, 18, '#fff', 0); box(-10, -14, 20, 14, 4, '#fff', 0); for (const x of [-7, 7]) ball(x, -27, 5, '#3a3048', 0); },
-  wreath: () => { path([[-120, 44], [-70, 4], [0, -10], [70, 4], [120, 44]], INK, 18); path([[-120, 44], [-70, 4], [0, -10], [70, 4], [120, 44]], '#58b368', 9); [[-108, 32, '#ff8fb8'], [-56, 0, '#ffd43b'], [0, -12, '#ff6fa8'], [56, 0, '#a98bf0'], [108, 32, '#ff8fb8']].forEach(([x, y, c]) => { for (let i = 0; i < 5; i++) ball(x + Math.cos(i * TAU / 5) * 15, y + Math.sin(i * TAU / 5) * 15, 11, c, 3); ball(x, y, 8, '#fff6c9', 3); }); }
+const rim = x => 70 - 135 * Math.sqrt(Math.max(0, 1 - (x / 240) ** 2));
+function openEye(r, m, l) { // 뜬 눈 크게. l: 속눈썹 하나하나의 상태
+  if (m.shadow) { g.save(); g.beginPath(); for (let x = -262; x <= 262; x += 6) g.lineTo(x, 60 - 200 * Math.sqrt(Math.max(0, 1 - (x / 262) ** 2))); g.closePath(); g.clip(); const q = g.createLinearGradient(30, 0, 200, 0); q.addColorStop(0, SHADES[m.shadow[0]][0]); q.addColorStop(1, SHADES[m.shadow[1]][0]); g.fillStyle = q; g.fillRect(-270, -150, 540, 240); g.restore(); }
+  const eye = () => { g.beginPath(); for (let x = -240; x <= 240; x += 5) g.lineTo(x, rim(x)); g.quadraticCurveTo(120, 175, 0, 175); g.quadraticCurveTo(-120, 175, -240, 70); g.closePath(); }; eye(); g.fillStyle = '#fff'; g.fill(); g.save(); g.clip(); ball(0, 45, 92, '#8a5636', 8); ball(0, 45, 50, '#2a1a20', 0); ball(30, 10, 22, '#fff', 0); ball(-28, 76, 10, '#fff', 0); g.restore(); eye(); shape(null, 7); g.beginPath(); for (let x = -240; x <= 240; x += 5) g.lineTo(x, rim(x)); g.lineWidth = m.liner ? 20 : 12; g.strokeStyle = m.liner || DK; g.stroke(); if (m.liner) curve([[232, 60], [256, 44], [278, 18]], m.liner, 13);
+  LASH.forEach((q, i) => { const v = l[i], [x, y] = q.r, dx = q.t[0] - x, dy = q.t[1] - y; if (v === 2) curve([[x, y], [x + dx * .5 + Math.sign(x) * 9, y + dy * .42], [x + dx, y + dy]], DK, 14); else curve([[x, y], [x + dx * .3, y + dy * .22], [x + dx * .55 + Math.sign(x || 1) * 6, y + dy * .3]], v ? '#a24a78' : '#6e5550', 7); });
+}
+function eyeOf(r, m, d, shut) { // 얼굴 속 작은 눈
+  at(d * 80, -4, 1, () => { g.scale(d, 1); if (m.shadow) { const q = g.createLinearGradient(-6, 0, 40, 0); q.addColorStop(0, SHADES[m.shadow[0]][0]); q.addColorStop(1, SHADES[m.shadow[1]][0]); g.beginPath(); g.ellipse(2, -3, 48, 33, -.08, Math.PI, 0); g.closePath(); g.fillStyle = q; g.fill(); }
+    if (shut) { if (m.shadow) { g.beginPath(); g.ellipse(0, -4, 38, 18, 0, 0, Math.PI); g.fill(); } g.beginPath(); g.ellipse(0, -4, 38, 18, 0, 0, Math.PI); g.lineWidth = m.liner ? 9 : 6; g.strokeStyle = m.liner || DK; g.stroke(); }
+    else { g.beginPath(); g.ellipse(0, 0, 37, 27, 0, 0, TAU); g.fillStyle = '#fff'; g.fill(); g.save(); g.clip(); ball(-2, 1, 21, '#7a4a30', 0); ball(-2, 1, 12, '#23151c', 0); ball(5, -7, 7, '#fff', 0); g.restore(); g.beginPath(); g.ellipse(0, 0, 37, 27, 0, 0, Math.PI); g.lineWidth = 3; g.strokeStyle = mixc(skinOf(r), '#6a3030', .5); g.stroke(); g.beginPath(); g.ellipse(0, 0, 37, 27, 0, Math.PI, 0); g.lineWidth = m.liner ? 9 : 6; g.strokeStyle = m.liner || DK; g.stroke(); }
+    if (m.liner) curve([[36, -3], [44, -9], [51, -18]], m.liner, 7); const n = m.lash ? 5 : 2; for (let i = 0; i < n; i++) { const a = m.lash ? -2.1 + i * .42 : -.75 + i * .35, x = Math.cos(a) * 37, y = Math.sin(a) * 27, L = m.lash ? 19 : 9; if (shut) curve([[x, 12 - Math.abs(x) * .3], [x * 1.1, 20], [x * 1.25, 12 + L]], m.lash || DK, m.lash ? 6 : 4); else curve([[x, y], [x + Math.cos(a) * L * .5 + 2, y + Math.sin(a) * L * .6], [x + Math.cos(a) * L + 6, y + Math.sin(a) * L]], m.lash || DK, m.lash ? 6 : 4); } });
+}
+const browAt = (r, i, d) => BROWS[i].map(([x, y]) => [d * x * 1.02, y + 10]);
+const CUT = {
+  bob: () => { g.beginPath(); g.moveTo(-190, 170); g.bezierCurveTo(-250, -90, -170, -215, 0, -215); g.bezierCurveTo(170, -215, 250, -90, 190, 170); g.quadraticCurveTo(0, 230, -190, 170); }, long: () => { g.beginPath(); g.moveTo(-200, 345); g.bezierCurveTo(-240, 120, -240, -215, 0, -215); g.bezierCurveTo(240, -215, 240, 120, 200, 345); g.closePath(); },
+  short: () => { g.beginPath(); g.ellipse(0, -10, 190, 200, 0, 0, TAU); }, bun: () => { g.beginPath(); g.ellipse(0, 5, 186, 212, 0, 0, TAU); }, curl: () => { g.beginPath(); for (let i = 0; i < 13; i++) { const a = Math.PI * .86 + i * Math.PI * 1.28 / 12, x = Math.cos(a) * 176, y = Math.sin(a) * 186 + 6; g.moveTo(x + 52, y); g.arc(x, y, 52, 0, TAU); } g.moveTo(180, 0); g.ellipse(0, -10, 180, 190, 0, 0, TAU); }
 };
-const KINDS = Object.keys(PART);
-const part = ([k, x, y, d], z = 1) => at(x, y, z, () => PART[k](d));
-// ── 얼굴. mood: calm, happy, tickle(재채기 직전), achoo ──
-function strokes(paint) { // 같은 붓질끼리 한 번에 그린다
-  for (let i = 0; i < paint.length;) { const [, , , , r, c, id] = paint[i]; g.beginPath(); g.moveTo(paint[i][0], paint[i][1]); let k = i; while (k < paint.length && paint[k][6] === id && paint[k][5] === c) { const q = paint[k], b = paint[k - 1]; if (k > i && (Math.abs(b[2] - q[0]) > 1 || Math.abs(b[3] - q[1]) > 1)) g.moveTo(q[0], q[1]); g.lineTo(q[2], q[3]); k++; } g.lineWidth = r; g.strokeStyle = c; g.stroke(); i = k; }
+function bust(r, m, t, o = {}) { // o: { gear 꾸밈까지, smile, raw 피부 화장 전, mid 얼굴 위에 덧그리기 }
+  const sk = skinOf(r), H = r.hair; if (o.gear && r.gear === 'veil') { g.beginPath(); g.moveTo(-120, -190); g.bezierCurveTo(-330, -60, -320, 220, -350, 420); g.lineTo(350, 420); g.bezierCurveTo(320, 220, 330, -60, 120, -190); g.closePath(); shape('rgba(255,255,255,.8)', 5); }
+  if (r.cut === 'bun') { ball(0, -235, 66, H, 6); } CUT[r.cut](); shape(H, 6); if (r.cut === 'curl') { g.beginPath(); g.ellipse(0, -10, 180, 190, 0, 0, TAU); g.fillStyle = H; g.fill(); }
+  g.beginPath(); g.moveTo(-290, 420); g.bezierCurveTo(-285, 310, -170, 288, -70, 272); g.lineTo(70, 272); g.bezierCurveTo(170, 288, 285, 310, 290, 420); g.closePath(); shape(r.top, 6); g.beginPath(); g.moveTo(-54, 190); g.lineTo(-60, 276); g.quadraticCurveTo(0, 330, 60, 276); g.lineTo(54, 190); shape(mixc(sk, '#8a4a3a', .14), 6);
+  if (r.gear === 'hanbok') { line([[-66, 276], [0, 345], [66, 276]], INK, 30); line([[-66, 276], [0, 345], [66, 276]], '#fff', 19); } if (r.gear === 'tie') { g.beginPath(); g.moveTo(-60, 276); g.lineTo(0, 350); g.lineTo(60, 276); g.lineTo(96, 290); g.lineTo(0, 420); g.lineTo(-96, 290); g.closePath(); shape('#fff', 5); }
+  for (const d of [-1, 1]) oval(d * 172, 40, 20, 34, sk, 6); g.beginPath(); g.ellipse(0, 35, 172, 200, 0, 0, TAU); shape(sk, 6);
+  g.save(); g.beginPath(); g.ellipse(0, 35, 169, 197, 0, 0, TAU); g.clip(); if (o.raw) for (const [x, y, a, b] of [[-96, 100, 52, 36], [104, 88, 46, 32], [0, 62, 34, 46], [30, -96, 66, 28], [-30, 196, 52, 26]]) oval(x, y, a, b, 'rgba(214,92,84,.2)', 0); if (o.under) o.under(); if (m.base) { g.beginPath(); g.ellipse(0, 25, 150, 180, 0, 0, TAU); g.fillStyle = 'rgba(255,228,196,.17)'; g.fill(); for (const d of [-1, 1]) at(d * 112, 48, 1, () => oval(0, 0, 25, 10, 'rgba(255,255,255,.4)', 0), d * -.5); }
+  if (m.cheek) for (const d of [0, 1]) { const lv = m.cheek.lv ? m.cheek.lv[d] : m.cheek[1], x = d ? 100 : -100, q = g.createRadialGradient(x, 95, 6, x, 95, 64), c = CHEEKS[m.cheek[0]][0]; q.addColorStop(0, c); q.addColorStop(1, c + '00'); g.globalAlpha = Math.min(1, lv * .32); g.fillStyle = q; g.fillRect(x - 70, 25, 140, 140); g.globalAlpha = 1; } g.restore();
+  const shut = t % 3.7 < .13; for (const d of [-1, 1]) { eyeOf(r, m, d, shut); if (m.brow === undefined) { g.globalAlpha = .4; curve(browAt(r, r.brow, d), H, 7); g.globalAlpha = 1; } else curve(browAt(r, m.brow, d), mixc(H, '#3a2620', .35), 12); }
+  curve([[-10, 74], [2, 82], [14, 74]], mixc(sk, '#7a3a30', .5), 5); at(0, 140, .25, () => lips(m.lip === undefined ? bare(r) : LIPS[m.lip][0], 14, o.smile ? 80 : 55, m.lip !== undefined));
+  g.beginPath(); if (r.cut === 'short') { g.moveTo(-178, 0); g.bezierCurveTo(-190, -160, -90, -218, 10, -214); g.bezierCurveTo(120, -214, 190, -150, 178, 0); g.quadraticCurveTo(160, -80, 110, -112); g.quadraticCurveTo(-20, -100, -90, -140); g.quadraticCurveTo(-160, -80, -178, 0); } else { g.moveTo(-178, 40); g.bezierCurveTo(-200, -150, -100, -214, 0, -214); g.bezierCurveTo(100, -214, 200, -150, 178, 40); g.bezierCurveTo(165, -50, 100, -110, 0, -158); g.bezierCurveTo(-100, -110, -165, -50, -178, 40); } g.closePath(); shape(H, 6);
+  if (o.gear) { const e = r.gear; if (e === 'party') { g.beginPath(); g.moveTo(-58, -186); g.lineTo(0, -305); g.lineTo(58, -186); g.closePath(); shape('#5cc8f5', 6); for (const [x, y] of [[-20, -210], [18, -222], [0, -256]]) ball(x, y, 9, '#ffe25a', 0); ball(0, -305, 16, '#ff6fa8', 5); } if (e === 'mic') { line([[150, 400], [96, 262]], INK, 32); line([[150, 400], [96, 262]], '#5a5470', 20); ball(88, 244, 32, '#cfd5e4', 6); } if (e === 'ring') for (const d of [-1, 1]) { g.beginPath(); g.arc(d * 176, 104, 28, 0, TAU); g.lineWidth = 15; g.strokeStyle = INK; g.stroke(); g.lineWidth = 7; g.strokeStyle = '#ffd43b'; g.stroke(); }
+    if (e === 'pearl') for (let i = 0; i < 9; i++) { const u = (i - 4) / 4; ball(u * 70, 318 - u * u * 38, 12, '#fff', 4); } if (e === 'hanbok') { at(110, -150, 1, () => { for (let i = 0; i < 5; i++) ball(Math.cos(i * TAU / 5) * 20, Math.sin(i * TAU / 5) * 20, 14, '#ff5a7a', 4); ball(0, 0, 11, '#ffe25a', 0); }); } if (e === 'veil') { line(even([[-126, -168], [0, -222], [126, -168]]), INK, 20); line(even([[-126, -168], [0, -222], [126, -168]]), '#fff', 10); for (let i = 0; i < 5; i++) { const u = (i - 2) / 2; ball(u * 100, -218 + u * u * 36, 15, i % 2 ? '#fff' : '#ffb3c6', 4); } } }
 }
-function actor(a, mood, t, over) { // a: { skin, hair, paint, worn, area, color }
-  g.beginPath(); g.moveTo(-300, 420); g.bezierCurveTo(-290, 250, -180, 214, -60, 196); g.lineTo(60, 196); g.bezierCurveTo(180, 214, 290, 250, 300, 420); g.closePath(); shape(ROBE, 6);
-  box(-46, 130, 92, 92, 18, SKIN[a.skin]); box(-76, 190, 152, 30, 15, '#fff', 5);
-  oval(0, -16, 166, 186, HAIR[a.hair]); for (const d of [-1, 1]) oval(d * 152, 8, 20, 32, SKIN[a.skin]);
-  g.beginPath(); g.ellipse(0, 0, 150, 175, 0, 0, TAU); g.fillStyle = SKIN[a.skin]; g.fill();
-  g.save(); g.clip(); if (a.area) a.area.forEach(([x, y, w, h]) => { g.beginPath(); g.ellipse(x, y, w, h, 0, 0, TAU); g.fillStyle = a.color; g.fill(); }); strokes(a.paint); g.restore();
-  g.beginPath(); g.ellipse(0, 0, 150, 175, 0, 0, TAU); shape(null, 6);
-  const shut = mood === 'tickle' || mood === 'achoo' || t % 3.6 < .12;
-  for (const d of [-58, 58]) { if (mood === 'happy') { g.beginPath(); g.arc(d, -12, 17, Math.PI, 0); shape(null, 8); } else if (shut) { g.beginPath(); if (mood === 'calm') { g.moveTo(d - 15, -20); g.quadraticCurveTo(d, -10, d + 15, -20); } else { const k = Math.sign(d); g.moveTo(d + k * 14, -32); g.lineTo(d - k * 12, -20); g.lineTo(d + k * 14, -8); } shape(null, 7); } else { ball(d, -20, 18, '#fff', 0); ball(d, -20, 14, INK, 0); ball(d + 5, -26, 5, '#fff', 0); } }
-  g.beginPath(); g.moveTo(-6, 34); g.quadraticCurveTo(4, 43, 10, 33); shape(null, 5);
-  if (mood === 'happy') { g.beginPath(); g.arc(0, 98, 24, 0, Math.PI); g.closePath(); shape('#e0475f', 5); } else if (mood === 'tickle') oval(0, 108, 15, 11 + Math.sin(t * 30) * 4, '#a83248', 5); else if (mood === 'achoo') oval(0, 108, 30, 24, '#a83248', 5); else { g.beginPath(); g.moveTo(-14, 106); g.quadraticCurveTo(0, 114, 14, 106); shape(null, 6); }
-  a.worn.forEach(w => part(w)); if (over) over();
+// ── 화면 ──
+function room(t) { fill('#ffb9c9'); g.fillStyle = '#ffc7d4'; for (let i = 0; i < 9; i++) g.fillRect(-630 + i * 150, -370, 75, 760); }
+function mirror(r, t, fn, close) { room(t); box(-326, -262, 652, 700, 44, '#fff3d6', 7); g.save(); g.beginPath(); g.roundRect(-284, -230, 568, 700, 26); g.clip(); fillIn(close ? skinOf(r) : '#d9f1f6'); fn(); g.restore(); g.beginPath(); g.roundRect(-284, -230, 568, 700, 26); shape(null, 6); for (let i = 0; i < 6; i++) for (const x of [-305, 305]) ball(x, -190 + i * 100, 12, (i + Math.floor(t * 2)) % 3 ? '#fff' : '#ffe25a', 4); }
+const fillIn = c => { g.fillStyle = c; g.fillRect(-300, -240, 600, 640); };
+const doneSteps = s => s.steps.slice(0, s.phase === 'bye' ? 99 : s.si), needBase = s => s.steps.includes('base') && !doneSteps(s).includes('base');
+const nowLook = s => lookOf(s.round, doneSteps(s));
+function frame(x, y, w, h, name, z, fn, bg = '#d9f1f6') { box(x - w / 2, y - h / 2, w, h + (name ? 40 : 0), 18, '#fff', 6); g.save(); g.beginPath(); g.roundRect(x - w / 2 + 11, y - h / 2 + 11, w - 22, h - 14, 10); g.clip(); g.fillStyle = bg; g.fillRect(x - w / 2, y - h / 2, w, h); at(x, y, z, fn); g.restore(); if (name) text(name, x, y + h / 2 + 24, 25, INK, 0, 'center', w - 20); }
+function sample(s) { // 왼쪽: 손님이 가져온 사진과 지금 할 곳 크게
+  const r = s.round, k = s.now.k, m = lookOf(r, s.steps); frame(-466, -142, 236, 232, '이렇게 해 주세요', .48, () => bust(r, m, 1, { smile: true }));
+  const big = { lip: [.44, () => { g.translate(0, -30); lips(LIPS[r.lip][0], 9, 0, true); }], shadow: [.39, () => { g.translate(0, 20); shutEye(r, { shadow: r.shadow }, false); }], liner: [.39, () => { shutEye(r, { ...nowLook(s), liner: DK }, false); }], lash: [.38, () => { g.translate(0, 10); openEye(r, nowLook(s), LASH.map(() => 2)); }], cheek: [1.05, () => { g.translate(-100, -88); bust(r, m, 1); }], brow: [.95, () => { g.translate(0, 62); bust(r, m, 1); }] }[k]; if (big) frame(-466, 165, 236, 172, '크게 보기', ...big, skinOf(r));
 }
-// 완성된 모습 (사진 카드, 도감)
-const ideal = ch => { const s = { sid: 0, paint: [] }; ch.lines.map(smooth).forEach(l => stroke(s, l, 8, INKC)); ch.sym.map(smooth).forEach(l => { stroke(s, l, 8, INKC); stroke(s, flip(l), 8, INKC); }); return { skin: 0, hair: 1, paint: s.paint, area: ch.area, color: mixColor(ch.mix), worn: ch.parts.map(([k, x, y]) => [k, x, y, x < 0 ? -1 : 1]) }; };
-const IDEAL = CHARS.map(ideal);
-
-function room(t) { // 분장실: 거울과 전구
-  g.fillStyle = '#ff9b8e'; g.fillRect(-20, -20, 1240, 790); g.fillStyle = '#ff8b80'; for (let i = 0; i < 13; i++) g.fillRect(i * 100 - 10, 0, 50, 750);
-  box(318, 76, 564, 760, 40, '#ffe9b8', 7); box(362, 112, 476, 760, 26, '#dff3f7', 6);
-  for (let i = 0; i < 7; i++) for (const x of [340, 860]) ball(x, 130 + i * 96, 13, (i + Math.floor(t * 2)) % 3 ? '#fff3a8' : '#ffd43b', 4);
-  for (let i = 0; i < 5; i++) ball(430 + i * 85, 94, 11, (i + Math.floor(t * 2)) % 3 ? '#fff3a8' : '#ffd43b', 4);
-}
-function theatre(t) { // 무대
-  g.fillStyle = '#5b2140'; g.fillRect(-20, -20, 1240, 790); g.fillStyle = 'rgba(255,240,170,.28)'; g.beginPath(); g.moveTo(560, 0); g.lineTo(640, 0); g.lineTo(980, 750); g.lineTo(220, 750); g.fill();
-  for (let i = 0; i < 4; i++) for (const d of [0, 1]) { const x = d ? 1200 - i * 62 : i * 62; g.fillStyle = i % 2 ? '#e8415c' : '#cf2f4c'; g.fillRect(d ? x - 62 : x, 0, 62, 750); } for (let i = 0; i < 12; i++) ball(50 + i * 100, 742, 44, '#38122a', 0);
-}
-function toolIcon(k, c) {
-  if (k === 'fill') { box(-40, -26, 80, 52, 22, '#ffe08a'); g.save(); g.beginPath(); g.roundRect(-40, -26, 80, 52, 22); g.clip(); g.fillStyle = c; g.fillRect(-40, 2, 80, 30); g.restore(); g.beginPath(); g.roundRect(-40, -26, 80, 52, 22); shape(null, 6); }
-  else if (k === 'mix') { box(-34, -20, 68, 44, 12, '#fff'); g.fillStyle = c; g.beginPath(); g.roundRect(-28, -4, 56, 22, 8); g.fill(); }
-  else if (k === 'parts') { g.save(); g.scale(.62, .62); PART.crown(); g.restore(); }
-  else { g.save(); g.rotate(.7); box(-7, -14, 14, 62, 7, '#f2c078', 5); box(-9, -22, 18, 14, 3, '#cfd5e4', 4); g.beginPath(); g.moveTo(-9, -22); g.quadraticCurveTo(-11, -40, 0, -52); g.quadraticCurveTo(11, -40, 9, -22); g.closePath(); shape(INK, 3); g.restore(); if (k === 'mirror') { path([[-34, -36], [-34, 40]], '#ff5a7a', 5, [9, 8]); } }
-}
-const TELL = { mix: '물감을 섞어요', fill: '빈틈없이 칠해요', trace: '점선을 따라 그려요', mirror: '반대쪽도 똑같이!', parts: '끌어다 붙여요', none: '' };
-function clapIcon(x, y, z, on) { at(x, y, z, () => { g.beginPath(); for (let i = 0; i < 10; i++) { const q = i * TAU / 10 - TAU / 4, r = i % 2 ? 8 : 18; g.lineTo(Math.cos(q) * r, Math.sin(q) * r); } g.closePath(); shape(on ? '#ffd43b' : '#7a3f58', 4); }); }
-function bar(s) {
-  g.fillStyle = INK; g.fillRect(-20, -20, 1240, 80); text(s.cfg.name, 600, 41, 30, '#fff', 0); if (s.free) return;
-  const L = Math.max(0, Math.ceil(s.left)), c = L < 11 ? '#ff8a9a' : '#fff'; ball(36, 30, 21, c, 0); at(36, 30, 1, () => { g.beginPath(); g.moveTo(0, -11); g.lineTo(0, 0); g.lineTo(8, 5); shape(null, 4); }); text(`${L}초`, 68, 41, 32, c, 0, 'left'); text(`배우 ${Math.min(s.cfg.n, s.served + (s.phase === 'show' ? 0 : 1))}/${s.cfg.n}`, 190, 40, 25, '#fff', 0, 'left');
-  const w = s.cfg.n > 3 ? 27 : 32; for (let i = 0; i < s.cfg.n * 3; i++) clapIcon(788 + i * w + (i >= s.cfg.need ? 12 : 0), 30, s.cfg.n > 3 ? .72 : .85, i < s.claps);
-}
-function card(s) { // 왼쪽: 분장 도안과 지금 할 일
-  box(18, 74, 282, 346, 22, '#fff', 6); box(32, 88, 254, 276, 14, '#fff1c9', 4); g.save(); g.beginPath(); g.roundRect(34, 90, 250, 272, 12); g.clip(); at(159, 252, .54, () => actor(IDEAL[CHARS.indexOf(s.ch)], 'calm', 1)); g.restore(); text(s.ch.name, 159, 402, 32, INK, 0);
-  box(18, 434, 282, 146, 22, '#fff', 6); const n = s.steps.length, w = 252 / n; s.steps.forEach((q, i) => { const x = 33 + w * (i + .5), on = i === s.si && s.phase === 'work'; ball(x, 482, on ? 27 : 23, i < s.si ? ['#cfd5e4', '#ffb36b', '#ffd43b'][grade(s.marks[i]) - 1] : on ? '#ffe37a' : '#f6dfe2', on ? 6 : 4); at(x, 482, .4, () => toolIcon(q.k, s.color)); }); text(TELL[s.now.k], 159, 556, 30, INK, 0);
-}
-function tools(s, t) { // 오른쪽: 지금 놀이에 쓰는 도구
-  const p = s.now;
-  if (p.k === 'mix') {
-    TUBES.forEach(q => { box(q.x - 64, q.y - 56, 128, 114, 22, '#fff', 6); box(q.x - 28, q.y - 42, 56, 56, 10, PAINT[q.i], 5); box(q.x - 13, q.y - 54, 26, 14, 4, '#cfd5e4', 4); text(PNAME[q.i], q.x, q.y + 44, 24, INK, 0); });
-    box(900, 352, 290, 270, 24, '#fff', 6); text('만들 색', 972, 390, 23, INK, 0); ball(972, 446, 42, s.color, 6); text('내 물감', 1118, 390, 23, INK, 0); ball(1118, 446, 42, mixColor(p.cup), 6);
-    if (s.cfg.mix === 1) { const l = s.ch.mix.flatMap((v, i) => Array(v).fill(i)); l.forEach((v, i) => ball(972 + (i - (l.length - 1) / 2) * 27, 516, 11, PAINT[v], 4)); }
-    const m = p.cup.flatMap((v, i) => Array(v).fill(i)); m.forEach((v, i) => ball(1118 + (i % 3 - 1) * 27, 516 + (i > 2) * 28, 11, PAINT[v], 4)); text('여섯 방울까지 넣을 수 있어요', 1045, 600, 20, INK, 0);
-    box(WASH.x - 145, WASH.y - 34, 290, 72, 22, '#9fe3f2', 6); text('물에 헹구기', WASH.x, WASH.y + 13, 32, INK, 0);
-  } else if (p.k === 'parts') s.ch.parts.forEach(([k, x], i) => { const q = trayAt(i); box(q.x - 135, q.y - 84, 270, 170, 24, p.put[i] ? '#ffc9cf' : '#fff', 6); if (!p.put[i] && !(s.hold && s.hold.part === i)) part([k, q.x, q.y + (k === 'bunny' ? 2 : 6), x < 0 ? -1 : 1], k === 'patch' ? 1 : .86); });
-  else if (p.k !== 'none') { box(900, 90, 290, 190, 24, '#fff', 6); at(1045, 170, 1.4, () => toolIcon(p.k, s.color)); text({ fill: '스펀지', trace: '가는 붓', mirror: '가는 붓' }[p.k], 1045, 262, 28, INK, 0); if (p.k === 'fill') { box(900, 296, 290, 66, 20, '#fff', 6); const v = Math.min(1, p.done / p.cells.length / .96); if (v > .04) { g.fillStyle = s.color; g.beginPath(); g.roundRect(912, 308, 266 * v, 42, 13); g.fill(); } text(`${Math.round(v * 100)}%`, 1045, 341, 29, INK, 0); } }
-}
-function marksOn(s, t) { // 얼굴 위의 안내
-  const p = s.now;
-  if (p.k === 'fill') { g.save(); g.beginPath(); g.ellipse(0, 0, 150, 175, 0, 0, TAU); g.clip(); s.ch.area.forEach(([x, y, a, b]) => { const e = a > 149 ? 5 : 0; g.setLineDash([]); g.beginPath(); g.ellipse(x, y, a - e, b - e, 0, 0, TAU); g.lineWidth = 8; g.strokeStyle = '#fff'; g.stroke(); g.setLineDash([13, 11]); g.lineWidth = 5; g.strokeStyle = '#ff3d6e'; g.stroke(); g.setLineDash([]); }); g.restore(); }
-  if (p.k === 'trace') p.lines.slice(p.li).forEach((l, i) => { path(l, i ? 'rgba(255,255,255,.5)' : '#fff', 13); path(l, i ? 'rgba(255,61,110,.45)' : '#ff3d6e', 5, [11, 10]); if (!i && !s.hold) { const e = l[p.i]; ball(e[0], e[1], 13 + Math.sin(t * 7) * 3, '#ffd43b', 5); } });
-  if (p.k === 'mirror') { path([[0, -172], [0, 172]], '#fff', 9); path([[0, -172], [0, 172]], '#ff3d6e', 4, [13, 11]); if (p.peek > 0) { g.globalAlpha = Math.min(1, p.peek); p.left.forEach(i => { path(p.lines[i], '#fff', 13); path(p.lines[i], '#ff3d6e', 5, [11, 10]); }); g.globalAlpha = 1; } }
-  if (p.k === 'parts' && (s.cfg.guide === 2 || p.t < 1.2 || p.peek > 0)) s.ch.parts.forEach(([, x, y], i) => { if (p.put[i]) return; g.setLineDash([10, 9]); ball(x, y, 40 + Math.sin(t * 6) * 3, 'rgba(255,255,255,.5)', 5); g.setLineDash([]); });
-}
-function dressing(s, t) {
-  const show = s.phase === 'show', p = s.now;
-  if (show) { theatre(t); at(CX, CY + 20 - Math.abs(Math.sin(t * 7)) * 20, 1.08, () => actor({ ...s, area: s.ch.area }, 'happy', t)); bar(s); return; }
-  room(t); const mood = s.sneeze > .45 ? 'tickle' : s.sneeze > 0 ? 'achoo' : 'calm', filled = s.steps.slice(0, s.si).some(q => q.k === 'fill');
-  g.save(); g.beginPath(); g.rect(321, 60, 558, 700); g.clip(); at(CX + s.off.x, CY + s.off.y, 1, () => actor({ ...s, area: filled ? s.ch.area : null }, mood, t, () => marksOn(s, t))); g.restore();
-  if (mood === 'tickle') { text('에… 에…', 740, 190, 44, '#fff', 11); if (s.hold && s.hold.part === undefined || Math.sin(t * 16) > -.4) text('손을 떼요!', CX, 676, 52, '#ffd43b', 12); } if (mood === 'achoo') text('에취!', 740, 190, 76, '#fff', 14);
-  card(s); tools(s, t); bar(s); const h = s.hold; if (!h) return;
-  if (h.part !== undefined) part([s.ch.parts[h.part][0], h.x + CX, h.y + CY, s.ch.parts[h.part][1] < 0 ? -1 : 1]);
-  else if (p.k === 'fill') at(h.x + CX, h.y + CY, spongeOf(s) / 34, () => { g.globalAlpha = .85; toolIcon('fill', s.color); g.globalAlpha = 1; }); else at(h.x + CX + 32, h.y + CY + 38, 1, () => toolIcon('trace'));
-}
-// ── 자유 분장실 ──
-const COLORS = ['#ec3a3e', '#ff8c24', '#ffd530', '#3ab054', '#3070e2', '#8c4ac8', '#ff8fb8', '#ffffff', '#33233f', '#7a4e30'];
-const SWATCH = COLORS.map((c, i) => ({ c, x: 934 + i % 4 * 74, y: 114 + (i / 4 | 0) * 74 })), SIZES = [10, 26, 60].map((r, i) => ({ r, x: 955 + i * 90, y: 338 })), FBTN = [['sym', '좌우 같이'], ['undo', '되돌리기'], ['snap', '찰칵!'], ['next', '새 얼굴']].map(([k, n], i) => ({ k, n, x: 159, y: 420 + i * 82 }));
-const SHELF = KINDS.map((k, i) => ({ k, x: 940 + i % 3 * 105, y: 452 + (i / 3 | 0) * 82 }));
-function studio(s, t, album) {
-  room(t); g.save(); g.beginPath(); g.rect(321, 60, 558, 700); g.clip(); at(CX, CY, 1, () => actor(s, 'calm', t, s.sym ? () => path([[0, -172], [0, 172]], 'rgba(255,61,110,.6)', 4, [13, 11]) : null)); g.restore();
-  box(18, 74, 282, 290, 22, '#fff', 6); text('내 작품', 159, 114, 28, INK, 0); album.slice(0, 2).forEach((a, i) => { box(32 + i * 130, 130, 124, 170, 12, '#fff1c9', 4); g.save(); g.beginPath(); g.roundRect(34 + i * 130, 132, 120, 166, 10); g.clip(); at(94 + i * 130, 224, .29, () => actor(a, 'happy', 1)); g.restore(); }); text(album.length ? '최근 작품이 여기 남아요' : '찰칵 누르면 여기에!', 159, 340, 22, INK, 0);
-  FBTN.forEach(b => { box(18, b.y - 35, 282, 70, 22, b.k === 'snap' ? '#7fe0cf' : b.k === 'next' ? '#ffc531' : b.k === 'sym' && s.sym ? '#ffe37a' : '#fff', 6); text(b.n, b.x, b.y + 12, 32, INK, 0); });
-  box(892, 70, 300, 312, 22, '#fff', 6); SWATCH.forEach(q => { if (s.color === q.c) ball(q.x, q.y, 34, '#ffe37a', 5); ball(q.x, q.y, 26, q.c, 5); }); SIZES.forEach(q => { if (s.size === q.r) ball(q.x, q.y, 38, '#ffe37a', 5); ball(q.x, q.y, 5 + q.r * .38, INK, 0); });
-  box(892, 396, 300, 344, 22, '#fff', 6); SHELF.forEach(q => { const z = { pirate: .3, wreath: .27, crown: .36, bunny: .42, patch: .55 }[q.k] || .5; if (q.k === 'patch') oval(q.x, q.y, 24, 21, INK, 0); else part([q.k, q.x, q.y, 1], z); });
-  bar(s); if (s.drag) part([s.drag.k, s.drag.x, s.drag.y, s.drag.x < CX ? -1 : 1]);
-}
+function swatches(all, opt, sel, bg) { const n = opt.length; box(400, PAL(0, n)[1] - 58, 196, (n - 1) * 94 + 116, 30, bg || '#fff', 6); opt.forEach((c, i) => { const [x, y] = PAL(i, n); if (sel === c) ball(x, y, 45, '#ffe25a', 5); ball(x, y, 35, all[c][0], 5); ball(x - 11, y - 12, 8, 'rgba(255,255,255,.55)', 0); text(all[c][1], 508, y + 8, 22, INK, 0, 'left', 80); }); }
+const wand = (s, fn, c) => { if (s.hold && s.hold.at) at(s.hold.at[0], s.hold.at[1], 1, () => fn(c)); };
+const TOOL = {
+  puff: () => { ball(26, 22, 50, '#ffe0e8', 6); g.beginPath(); g.roundRect(-10, 6, 74, 26, 12); shape('#ff8fa8', 5); }, brush: c => { limb([[34, 40], [104, 124]], '#8a5636', 13); limb([[16, 18], [34, 40]], '#cfd5e4', 20); oval(4, 4, 22, 22, c, 5); },
+  pencil: c => { limb([[22, 26], [100, 118]], '#ff8fa8', 15); g.beginPath(); g.moveTo(0, 0); g.lineTo(32, 18); g.lineTo(14, 34); g.closePath(); shape(c, 5); }, stick: c => { limb([[52, 60], [104, 120]], '#ffd43b', 40); limb([[36, 42], [56, 64]], '#cfd5e4', 32); limb([[8, 10], [34, 40]], c, 25); }, wand: () => { limb([[60, 60], [120, 120]], '#ff8fa8', 24); line([[0, 0], [60, 60]], INK, 8); for (let i = 0; i < 7; i++) line([[i * 8 - 9, i * 8 + 9], [i * 8 + 9, i * 8 - 9]], DK, 6); }
+};
+const inks = (l, c, w) => l.forEach(q => line(q.length > 1 ? q : [q[0], [q[0][0] + .1, q[0][1]]], c, w));
+function dashes(p, t) { p.lines.slice(p.li).forEach((l, i) => { line(l, i ? 'rgba(255,255,255,.55)' : '#fff', 15); line(l, i ? 'rgba(255,61,110,.4)' : '#ff3d6e', 5, [11, 11]); if (!i && !p.out) { const q = l[p.i]; ball(q[0], q[1], 14 + Math.sin(t * 7) * 3, '#ffe25a', 5); } }); }
+const cells = (p, f = .96) => p.cells.filter(c => c.on).length / p.cells.length / f;
+const faceView = (s, t, m, o) => mirror(s.round, t, () => { bust(s.round, m, t, { raw: needBase(s), ...o }); });
+const SKIN = {
+  key: 'little-makeup-v1', title: '반짝 메이크업', free: '자유 화장대', point: ['💖', '하트'], shop: '화장 도구', up: { steady: '부드러운 연필', sponge: '큰 퍼프와 붓', candy: '넓은 마스카라' }, lock: '결혼식 날을 마치면 인기 화장대!', win: '손님이 활짝 웃어요!', lose: '하트가 조금 모자라요', tempo: .18, info: s => `손님 ${s.served}명`,
+  bass: [147, 220, 185, 220, 131, 196, 165, 196], lead: [587, 740, 880, 0, 740, 880, 1175, 0, 523, 659, 784, 0, 988, 880, 784, 659],
+  facts: ['메이크업 아티스트는 먼저 손님이 어디에 가는지, 무엇을 좋아하는지 물어봐요.', '피부 화장 색은 손등보다 턱선에 살짝 발라 비교하면 잘 맞아요.', '붓과 퍼프는 깨끗이 씻고 말려야 해요. 세균이 자랄 수 있거든요.', '아이섀도는 연한 색을 먼저, 진한 색을 나중에 바르면 자연스러워요.', '눈에 쓰는 화장품은 다른 사람과 함께 쓰지 않아요.', '방송과 무대에서는 조명이 밝아서 화장을 조금 더 또렷하게 해요.', '새 화장품은 팔 안쪽에 조금 발라 피부에 괜찮은지 먼저 살펴요.', '어린이 피부는 약해요. 어른 화장품은 보호자와 이야기하고 써요.', '화장을 한 날에는 자기 전에 깨끗이 지우는 것도 중요해요.', '화장은 하고 싶을 때 하는 거예요. 안 한 얼굴도 그대로 멋져요.'],
+  tell: (s, p) => p.opt && p.k !== 'tone' && p.pick !== p.want ? '사진과 같은 색을 골라요' : p.k === 'shadow' && p.ph ? '진한 색은 눈꼬리 쪽에만 발라요' : '',
+  menu(t) { g.save(); g.translate(CX, 360); room(t); g.restore(); g.fillStyle = '#fff3d6'; g.fillRect(-20, 700, 1240, 70); g.fillStyle = INK; g.fillRect(-20, 696, 1240, 6); Object.entries(G.ROUNDS).forEach(([id, r], i) => { const x = 92 + i * 145, on = S.got[id]; ball(x, 642, 52, on ? '#d9f1f6' : '#f290a8', on ? 5 : 0); if (on) { g.save(); g.beginPath(); g.arc(x, 642, 49, 0, TAU); g.clip(); at(x, 642, .19, () => bust(r, lookOf(r, Object.keys(wish)), t + i, { gear: true, smile: true })); g.restore(); } else text('?', x, 658, 44, '#ffd3dd', 0); text(on ? r.name : '', x, 728, 20, INK, 0, 'center', 136); }); },
+  hello(s, p, t) { room(t); at(-300, 40, .92, () => bust(s.round, {}, t, { raw: needBase(s) })); bubble(-70, -262, 560, 130, -170, -60); text(s.round.say, 210, -184, 38, INK, 0, 'center', 510); frame(120, 70, 290, 300, '이렇게 해 주세요!', .6, () => bust(s.round, lookOf(s.round, s.steps), 1, { gear: true, smile: true })); at(430, 130, 1.1, () => person(0, 'wave', t, { coat: '#ff8fa8' })); },
+  bye(s, p, t) { fill('#ff8fb0'); at(0, 0, 1, () => rays('#ff9fbc', t)); g.save(); g.beginPath(); g.rect(-640, -370, 1280, 720); g.clip(); at(-40, 60 - Math.abs(Math.sin(t * 4)) * 10, .98, () => bust(s.round, nowLook(s), t, { gear: true, smile: true })); g.restore(); at(440, 130, 1.1, () => person(0, 'clap', t, { coat: '#ff8fa8', mood: 'happy' })); box(-590, -250, 270, 96, 26, '#fff', 6); text('마음에 들어요!', -455, -190, 34, INK, 0, 'center', 240); for (let i = 0; i < 3; i++) { g.globalAlpha = i < s.got ? 1 : .25; emo('💖', -525 + i * 70, -110, 56); g.globalAlpha = 1; } for (let i = 0; i < 8; i++) { const k = (t * .4 + i * .13) % 1; g.globalAlpha = 1 - k; emo(i % 2 ? '✨' : '💖', -480 + i * 140 + Math.sin(t * 2 + i) * 20, 320 - k * 520, 38); g.globalAlpha = 1; } },
+  paint: {
+    none(s, p, t) { faceView(s, t, nowLook(s)); sample(s); },
+    tone(s, p, t) { faceView(s, t, nowLook(s), { under: () => { if (p.test >= 0) { const c = SKINS[p.test][0]; line([[-120, 120], [-66, 196]], c, 46); line([[120, 120], [66, 196]], c, 46); } } }); sample(s); p.opt.forEach((c, i) => { const y = PAL(i * 1.6, 4.2)[1], no = p.no.includes(c), on = p.test === c && p.out; box(340, y - 66, 230, 132, 26, on ? '#ffe25a' : '#fff', 6); g.globalAlpha = no ? .35 : 1; box(366, y - 28, 60, 80, 14, SKINS[c][0], 5); box(380, y - 52, 32, 26, 6, INK, 0); text(SKINS[c][1], 498, y + 10, 25, INK, 0, 'center', 126); g.globalAlpha = 1; if (no) emo('❌', 396, y, 54); }); },
+    base(s, p, t) { const c = mixc(skinOf(s.round), '#ffffff', .3); faceView(s, t, nowLook(s), { raw: !p.out, under: () => { if (!p.out) inks(p.ink, c, 100 + s.up.sponge * 18); } }); if (!p.out) { g.save(); p.cells.forEach(c => { if (!c.on) ball(c.x, c.y, 3.5, 'rgba(255,61,110,.4)', 0); }); g.restore(); } sample(s); box(372, -60, 210, 190, 30, '#fff', 6); at(452, -10, 1, TOOL.puff); gauge(392, 76, 170, cells(p), '#ff8fa8'); wand(s, TOOL.puff); },
+    brow(s, p, t) { const m = nowLook(s); faceView(s, 1, m); dashes(p, t); inks(p.ink, mixc(s.round.hair, '#3a2620', .35), 14); sample(s); wand(s, TOOL.pencil, s.round.hair); },
+    shadow(s, p, t) { const r = s.round, m = nowLook(s); mirror(r, t, () => { shutEye(r, { ...m, shadow: p.out ? r.shadow : p.ph ? [r.shadow[0], r.shadow[0]] : null }); if (!p.out) { g.save(); lidPath(p.ph ? 65 : -250); g.clip(); inks(p.ink, SHADES[p.want][0], 88 + s.up.sponge * 16); g.restore(); lidPath(p.ph ? 65 : -250); g.setLineDash([13, 11]); g.lineWidth = 5; g.strokeStyle = '#ff3d6e'; g.stroke(); g.setLineDash([]); } }, true); sample(s); if (!p.out) swatches(SHADES, p.opt, p.pick); wand(s, TOOL.brush, SHADES[p.want][0]); },
+    liner(s, p, t) { const r = s.round; mirror(r, t, () => { shutEye(r, nowLook(s)); if (!p.out) dashes(p, t); inks(p.ink, DK, 15); }, true); sample(s); wand(s, TOOL.pencil, DK); },
+    lash(s, p, t) { mirror(s.round, t, () => { openEye(s.round, nowLook(s), p.l); if (!p.out) LASH.forEach((q, i) => { if (p.l[i] < 2) { g.globalAlpha = .5; line([q.r, q.t], '#ff3d6e', 4, [8, 9]); g.globalAlpha = 1; } }); }, true); sample(s); text(`${p.l.filter(v => v === 2).length} / 9`, 0, 262, 40, '#fff', 9); wand(s, TOOL.wand); },
+    cheek(s, p, t) { const m = nowLook(s), c = [p.want]; c.lv = p.lv; faceView(s, t, { ...m, cheek: c }); if (!p.out && p.pick === p.want) [-1, 1].forEach((d, i) => { g.setLineDash([10, 9]); ball(d * 100, 95, 58, null, 0); g.lineWidth = 5; g.strokeStyle = '#ff3d6e'; g.stroke(); g.setLineDash([]); for (let j = 0; j < p.n; j++) ball(d * 100 + (j - (p.n - 1) / 2) * 28, 176, 9, j < p.lv[i] ? '#ff5a8a' : '#fff', 4); }); sample(s); if (!p.out) swatches(CHEEKS, p.opt, p.pick); },
+    lip(s, p, t) { const r = s.round; mirror(r, t, () => { curve([[-40, -205], [0, -186], [40, -205]], mixc(skinOf(r), '#7a3a30', .4), 7); if (p.out) lips(LIPS[r.lip][0], 7, 0, true); else { inks(p.ink, LIPS[p.want][0], 20); lips(bare(r), 0); g.save(); lipPath(); g.clip(); inks(p.ink, LIPS[p.want][0], 58 + s.up.sponge * 12); g.restore(); lipPath(); g.lineWidth = 5; g.strokeStyle = '#ff3d6e'; g.setLineDash([13, 11]); g.stroke(); g.setLineDash([]); g.beginPath(); g.moveTo(-205, 28); g.quadraticCurveTo(-60, 50, 0, 36); g.quadraticCurveTo(60, 50, 205, 28); g.lineWidth = 5; g.strokeStyle = 'rgba(90,20,40,.6)'; g.stroke(); } }, true); sample(s); if (!p.out) swatches(LIPS, p.opt, p.pick); wand(s, TOOL.stick, LIPS[p.want][0]); },
+    free(s, p, t) { mirror(s.round, t, () => bust(s.round, p.look, t, { smile: true })); (S.photos || []).forEach((q, i) => at(i ? 252 : -252, -196, 1, () => frame(0, 0, 104, 112, '', .2, () => bust(G.ROUNDS[q.id], q.look, 1, { gear: true, smile: true })), i ? .08 : -.08)); KIT.forEach(([, e, n], i) => { const [x, y] = KITPOS(i); box(x - 54, y - 51, 108, 102, 22, p.tool === i ? '#ffe25a' : '#fff', 6); emo(e, x, y - 12, 48); text(n, x, y + 38, 22, INK, 0, 'center', 96); }); FBTN.forEach(([k, n], i) => { const [x, y] = FPOS(i); box(x - 113, y - 33, 226, 66, 22, i ? '#fff' : '#8ee0d0', 6); text(n, x, y + 11, 30, INK, 0, 'center', 200); }); const opt = KIT[p.tool][3]; swatches(opt, opt.map((_, i) => i), p.col); }
+  },
+  hand: (() => { const col = (p, f) => p.out ? null : p.pick !== p.want ? PAL(p.opt.indexOf(p.want), p.opt.length) : f(), rubAt = p => { const c = p.cells.find(c => !c.on); return c && [c.x, c.y]; }, tr = (s, p, u) => { const l = p.lines[p.li]; return l && l[Math.floor(p.i + u * (l.length - 1 - p.i))]; };
+    return { tone: (s, p) => p.out ? null : [455, PAL(p.opt.indexOf(p.want) * 1.6, 4.2)[1]], base: (s, p) => p.out ? null : rubAt(p), shadow: (s, p) => col(p, () => rubAt(p)), lip: (s, p) => col(p, () => rubAt(p)), brow: tr, liner: tr, lash: (s, p, u) => { const q = LASH[p.l.findIndex(v => v < 2)]; return q && [q.r[0] + (q.t[0] - q.r[0]) * u, q.r[1] + (q.t[1] - q.r[1]) * u]; }, cheek: (s, p) => col(p, () => [[-100, 100][p.lv.findIndex(v => v !== p.n)], 95]), free: () => null }; })()
+};

@@ -1,159 +1,93 @@
-// 분장 게임의 규칙만 담은 계산부 (그림과 소리 없음, 자동 플레이로 검사할 수 있다)
-// 좌표는 얼굴 가운데가 (0,0), 얼굴은 가로 150 세로 175인 타원이다
-const FACE = [0, 0, 150, 175], CELL = 12;
+// 메이크업 게임의 규칙 (피부 톤, 피부 화장, 눈썹, 아이섀도, 아이라인, 마스카라, 볼터치, 립)
+if (typeof module !== 'undefined') var { makeCore, clamp, dist, pick, shuffle, slow } = require('../../common/core.js');
 const UPGRADES = { steady: [60, 120, 200], sponge: [60, 120], candy: [60, 120, 200] };
-const freshUp = () => ({ steady: 0, sponge: 0, candy: 0 });
-// mix: [빨강, 노랑, 파랑, 하양] 비율, area: 칠할 타원들, lines: 따라 그릴 선, sym: 오른쪽 선(왼쪽은 뒤집은 모양), parts: 소품
-const CHARS = [
-  { id: 'cat', name: '고양이', mix: [1, 0, 0, 1], area: [[0, 62, 82, 56]], lines: [[[-36, 74], [-18, 90], [0, 74], [18, 90], [36, 74]]], sym: [[[78, 40], [138, 20]], [[84, 62], [142, 62]], [[78, 84], [134, 104]]], parts: [['ear', -98, -168], ['ear', 98, -168]] },
-  { id: 'rabbit', name: '토끼', mix: [1, 0, 0, 2], area: [[0, 66, 74, 52]], lines: [[[-36, 84], [-14, 74], [0, 52], [14, 74], [36, 84]]], sym: [[[30, -64], [60, -82], [94, -62]], [[80, 52], [138, 40]], [[80, 78], [134, 88]]], parts: [['bunny', -62, -225], ['bunny', 62, -225]] },
-  { id: 'tiger', name: '호랑이', mix: [1, 1, 0, 0], area: [FACE], lines: [[[-46, -132], [0, -112], [46, -132]], [[-34, -98], [0, -80], [34, -98]]], sym: [[[144, -24], [118, -10], [94, -16]], [[146, 20], [118, 32], [92, 22]], [[132, 70], [106, 72], [82, 56]]], parts: [['ear', -98, -168], ['ear', 98, -168]] },
-  { id: 'butterfly', name: '나비', mix: [1, 0, 1, 0], area: [[-68, -20, 74, 68], [68, -20, 74, 68]], lines: [[[0, -74], [0, -20], [0, 58]]], sym: [[[16, -34], [60, -88], [124, -66], [132, -6], [84, 40], [18, 10]], [[8, -84], [22, -116], [52, -126]]], parts: [['gem', 0, -100]] },
-  { id: 'clown', name: '광대', mix: [2, 1, 0, 0], area: [[0, 94, 90, 46]], lines: [[[-64, 72], [-30, 116], [0, 126], [30, 116], [64, 72]]], sym: [[[58, -92], [58, -54]], [[58, 10], [58, 46]], [[92, 20], [108, 40], [128, 22]]], parts: [['nose', 0, 34], ['hat', 0, -215]] },
-  { id: 'robot', name: '로봇', mix: [0, 0, 1, 1], area: [[0, 66, 140, 106]], lines: [[[-104, -78], [0, -78], [104, -78]], [[-40, 142], [0, 142], [40, 142]]], sym: [[[92, -66], [98, 14], [142, 16]], [[42, 52], [98, 56], [98, 108]]], parts: [['antenna', 0, -215], ['bolt', -160, 6], ['bolt', 160, 6]] },
-  { id: 'zombie', name: '좀비', mix: [0, 2, 1, 0], area: [FACE], lines: [[[-84, -106], [-52, -88], [-20, -110], [12, -88], [44, -110], [80, -90]]], sym: [[[24, 0], [58, 26], [94, 0]], [[80, 46], [116, 80]], [[116, 44], [80, 82]]], parts: [['bolt', -160, 40], ['bolt', 160, 40]] },
-  { id: 'dragon', name: '용', mix: [0, 1, 1, 0], area: [FACE], lines: [[[-28, -116], [0, -140], [28, -116]], [[-28, -84], [0, -108], [28, -84]]], sym: [[[24, -58], [62, -86], [106, -56]], [[92, 24], [110, 46], [130, 24]], [[70, 54], [90, 78], [110, 54]]], parts: [['horn', -88, -190], ['horn', 88, -190]] },
-  { id: 'queen', name: '눈의 여왕', mix: [0, 0, 1, 2], area: [[0, -24, 142, 58]], lines: [[[0, -152], [0, -98]], [[-28, -138], [28, -112]], [[28, -138], [-28, -112]]], sym: [[[84, 46], [120, 30], [128, 62], [100, 70], [104, 50]], [[96, -76], [128, -94]]], parts: [['crown', 0, -200]] },
-  { id: 'alien', name: '외계인', mix: [1, 0, 1, 1], area: [FACE], lines: [[[0, -136], [28, -108], [0, -80], [-28, -108], [0, -136]]], sym: [[[80, 44], [116, 30], [126, 64], [96, 72], [100, 52]], [[26, -60], [60, -76], [98, -54]]], parts: [['antenna', -62, -210], ['antenna', 62, -210]] },
-  { id: 'pirate', name: '해적', mix: [1, 1, 1, 0], area: [[0, 112, 112, 60]], lines: [[[-108, 8], [-84, 32], [-64, 62]]], sym: [[[6, 64], [46, 50], [92, 66]], [[28, -64], [60, -80], [96, -60]]], parts: [['patch', 58, -20], ['pirate', 0, -195]] },
-  { id: 'fairy', name: '꽃의 요정', mix: [2, 0, 0, 1], area: [[-90, 46, 48, 44], [90, 46, 48, 44]], lines: [[[0, -152], [24, -128], [0, -104], [-24, -128], [0, -152]]], sym: [[[128, -52], [100, -86], [66, -76], [40, -104]], [[112, -26], [138, -6], [120, 10]]], parts: [['wreath', 0, -180]] }
-];
-// n: 배우 수, need: 필요한 박수, mix: 0 색을 받음 1 섞는 법 보임 2 색만 보임, guide: 소품 자리 2 늘 1 잠깐
+const SKINS = [['#ffe6d2', '밝은 톤'], ['#fbd3b0', '화사한 톤'], ['#eebb92', '건강한 톤'], ['#d49a6e', '구릿빛 톤'], ['#a86f4a', '짙은 톤']];
+const SHADES = [['#ff9db0', '분홍'], ['#c98a5e', '갈색'], ['#f0c04e', '금색'], ['#b795ea', '보라'], ['#7db4ee', '하늘'], ['#c94f78', '장미']];
+const LIPS = [['#d92b4b', '빨강'], ['#ff6f9c', '분홍'], ['#ff7d5e', '산호'], ['#b5565c', '말린 장미'], ['#a23d7c', '자두']];
+const CHEEKS = [['#ff8fa8', '분홍'], ['#ff9f78', '살구'], ['#e0789c', '장미']];
+// 손님: 피부, 머리, 옷과 원하는 화장 (shadow, lip, cheek는 위 색 번호)
+const ROUNDS = {
+  party: { say: '오늘 제 생일 파티예요!', name: '생일 파티', skin: 1, hair: '#8a4a32', cut: 'bob', top: '#ffc531', gear: 'party', shadow: [0, 1], lip: 1, cheek: [0, 3], brow: 0 },
+  photo: { say: '가족사진을 찍으러 가요', name: '가족사진', skin: 2, hair: '#3a2a28', cut: 'long', top: '#7cc6a4', gear: '', shadow: [1, 5], lip: 2, cheek: [1, 2], brow: 1 },
+  news: { say: '곧 뉴스를 진행해요', name: '아나운서', skin: 1, hair: '#2f2a3a', cut: 'short', top: '#3f5fa8', gear: 'tie', shadow: [2, 1], lip: 3, cheek: [1, 2], brow: 1 },
+  singer: { say: '큰 무대에서 노래해요!', name: '가수', skin: 0, hair: '#b06be0', cut: 'long', top: '#33204f', gear: 'mic', shadow: [3, 4], lip: 4, cheek: [2, 3], brow: 0 },
+  hanbok: { say: '한복 입고 잔치에 가요', name: '한복 잔치', skin: 1, hair: '#2a2230', cut: 'bun', top: '#ff9db0', gear: 'hanbok', shadow: [0, 5], lip: 0, cheek: [0, 3], brow: 2 },
+  model: { say: '패션쇼에 서는 날이에요', name: '패션모델', skin: 4, hair: '#231c22', cut: 'curl', top: '#ff7d5e', gear: 'ring', shadow: [2, 5], lip: 0, cheek: [2, 2], brow: 0 },
+  granny: { say: '일흔 번째 생일이에요', name: '칠순 잔치', skin: 2, hair: '#d8d5dc', cut: 'curl', top: '#a98bf0', gear: 'pearl', shadow: [1, 3], lip: 3, cheek: [1, 3], brow: 2 },
+  bride: { say: '오늘 결혼해요!', name: '신부', skin: 0, hair: '#6b4030', cut: 'bun', top: '#ffffff', gear: 'veil', shadow: [0, 2], lip: 1, cheek: [0, 3], brow: 2 }
+};
 const DAYS = [
-  { name: '고양이 수염', time: 45, n: 2, need: 4, cast: [0, 1], mix: 0, guide: 2, hint: '점선을 따라 쓱!' },
-  { name: '물감 섞기', time: 60, n: 2, need: 4, cast: [2, 3], mix: 1, guide: 2, hint: '물감을 톡톡 섞어 색을 만들어요' },
-  { name: '짜잔! 소품', time: 68, n: 3, need: 6, cast: [4, 0, 5], mix: 1, parts: true, guide: 2, hint: '소품을 끌어다 붙여요' },
-  { name: '거울 속 반쪽', time: 58, n: 3, need: 6, cast: [7, 1, 3], mix: 1, parts: true, mirror: true, guide: 2, hint: '왼쪽을 뒤집어 오른쪽에 그려요' },
-  { name: '에취! 재채기', time: 60, n: 3, need: 6, cast: [6, 8, 2], mix: 1, parts: true, sneeze: 6, guide: 2, hint: '재채기하려고 하면 손을 떼요!' },
-  { name: '색만 보고', time: 50, n: 3, need: 7, cast: [9, 11, 4], mix: 2, parts: true, mirror: true, guide: 1, hint: '무슨 색을 섞은 걸까요?' },
-  { name: '수다쟁이 배우', time: 50, n: 3, need: 7, cast: [10, 7, 5], mix: 2, parts: true, mirror: true, move: 1, guide: 1, hint: '배우가 가만히 있질 않아요' },
-  { name: '바쁜 대기실', time: 52, n: 3, need: 7, cast: [8, 6, 9], mix: 2, parts: true, mirror: true, sneeze: 6, guide: 1, hint: '공연이 곧 시작돼요!' },
-  { name: '특수 분장', time: 43, n: 3, need: 7, cast: [2, 10, 11], mix: 2, parts: true, mirror: true, sneeze: 7, move: 1, guide: 1, hint: '흔들흔들 에취! 집중해요' },
-  { name: '대공연의 밤', time: 58, n: 4, need: 10, cast: [7, 3, 9, 8], mix: 2, parts: true, mirror: true, sneeze: 6, move: 1.2, guide: 1, hint: '배우 네 명! 최고의 무대를!' }
+  { name: '볼 톡톡, 입술 쓱', time: 80, need: 3, v: 1, list: [['party', 'cheek', 'lip'], ['photo', 'lip']], hint: '사진과 똑같이 화장해요' },
+  { name: '피부 화장', time: 90, need: 4, v: 1, list: [['news', 'tone', 'base'], ['party', 'base', 'cheek']], hint: '피부와 똑같은 색을 골라요' },
+  { name: '눈썹 그리기', time: 95, need: 4, v: 1.05, list: [['photo', 'brow', 'lip'], ['hanbok', 'base', 'brow']], hint: '점선을 따라 살살' },
+  { name: '아이섀도', time: 110, need: 4, v: 1.1, list: [['singer', 'shadow', 'lip'], ['granny', 'brow', 'shadow']], hint: '연한 색 먼저, 진한 색은 눈꼬리에' },
+  { name: '손님 세 명', time: 150, need: 6, v: 1.1, list: [['bride', 'tone', 'base', 'lip'], ['news', 'brow'], ['party', 'shadow', 'cheek']], hint: '오늘은 손님이 세 명!' },
+  { name: '속눈썹 마스카라', time: 150, need: 6, v: 1.15, list: [['model', 'lash', 'lip'], ['photo', 'shadow', 'lash'], ['hanbok', 'cheek']], hint: '아래에서 위로 쓸어 올려요' },
+  { name: '아이라인', time: 160, need: 6, v: 1.2, list: [['singer', 'liner', 'lash'], ['granny', 'base', 'cheek'], ['bride', 'liner', 'lip']], hint: '눈 끝을 살짝 올려요' },
+  { name: '패션쇼 뒤편', time: 185, need: 6, v: 1.3, list: [['model', 'tone', 'base', 'liner'], ['singer', 'shadow', 'lip'], ['party', 'brow', 'lash']], hint: '모델이 기다리고 있어요' },
+  { name: '무대 화장', time: 200, need: 6, v: 1.4, list: [['singer', 'base', 'liner', 'lip'], ['news', 'tone', 'brow'], ['hanbok', 'shadow', 'lash']], hint: '멀리서도 또렷하게!' },
+  { name: '결혼식 날', time: 225, need: 6, v: 1.5, list: [['granny', 'base', 'brow', 'lip'], ['photo', 'shadow', 'cheek'], ['bride', 'tone', 'liner', 'lash', 'lip']], hint: '신부의 하루를 빛내 줘요' }
 ];
-function dayOf(n) {
-  if (n <= DAYS.length) return DAYS[n - 1];
-  const k = n - DAYS.length; return { ...DAYS[9], name: `끝없는 공연 ${k}`, time: Math.max(48, 56 - k), cast: [0, 1, 2, 3].map(i => (k * 5 + i * 7) % 12), sneeze: k % 2 ? 6 : 0, move: k % 3 ? 1.2 : 0, hint: '오늘도 새로운 공연!' };
+const PAL = (i, n) => [460, 25 + (i - (n - 1) / 2) * 94], FACE = { x: 0, y: 35, a: 172, b: 200 };
+// 눈을 감은 모습의 눈꺼풀: 위쪽 선과 속눈썹 선
+const lidTop = x => 55 - 165 * Math.sqrt(Math.max(0, 1 - (x / 250) ** 2)), lidLow = x => 60 + 72 * (1 - (x / 250) ** 2);
+const lipTop = x => { const u = Math.min(1, Math.abs(x) / 215); return 30 - 92 * Math.pow(1 - u * u, .8) + 27 * Math.exp(-((x / 40) ** 2)); }, lipLow = x => { const u = Math.min(1, Math.abs(x) / 215); return 30 + 105 * Math.pow(1 - u * u, .9); };
+const BROWS = [[[36, -78], [88, -90], [138, -62]], [[34, -76], [84, -82], [138, -68]], [[36, -74], [80, -86], [132, -56]]]; // 0 아치 1 곧은 2 부드러운
+const LASH = Array.from({ length: 9 }, (_, i) => { const x = -200 + i * 50, y = 70 - 135 * Math.sqrt(1 - (x / 240) ** 2), a = -Math.PI / 2 + x / 240 * .75; return { r: [x, y], t: [x + Math.cos(a) * 105, y + Math.sin(a) * 105] }; });
+const grid = (x0, y0, x1, y1, inside, gap = 24) => { const o = []; for (let y = y0; y <= y1; y += gap) for (let x = x0; x <= x1; x += gap) if (inside(x, y)) o.push({ x, y, on: false }); return o; };
+const LID = grid(-250, -115, 250, 135, (x, y) => y > lidTop(x) && y < lidLow(x)), LIP = grid(-215, -70, 215, 140, (x, y) => y > lipTop(x) + 4 && y < lipLow(x) - 4, 20), LIPOUT = grid(-280, -130, 280, 200, (x, y) => Math.abs(x) > 222 || y < lipTop(x) - 14 || y > lipLow(x) + 14, 24);
+const copy = l => l.map(c => ({ x: c.x, y: c.y, on: false }));
+function rub(cells, a, b, R) { let k = 0; const n = Math.ceil(dist(...a, ...b) / 14) || 1; for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n; for (const c of cells) if (!c.on && dist(c.x, c.y, x, y) < R) { c.on = true; k++; } } return k; }
+const palette = (s, all, want, n) => shuffle(s.rng, [want, ...shuffle(s.rng, all.map((_, i) => i).filter(i => i !== want)).slice(0, n - 1)]);
+function choose(s, p, x, y) { // 오른쪽 화장품에서 색 고르기. 고르는 자리를 눌렀으면 참
+  const i = p.opt.findIndex((_, i) => dist(x, y, ...PAL(i, p.opt.length)) < 56); if (i < 0) return x > 340;
+  if (p.opt[i] === p.want) { if (p.pick !== p.want) s.ev.push({ k: 'snap', x: PAL(i, p.opt.length)[0], y, s: '이 색!' }); p.pick = p.want; } else if (p.pick !== p.want) { p.bad += .06; s.ev.push({ k: 'no', x: 300, y: 0, s: '사진과 다른 색이에요' }); } return true;
 }
-function seeded(a) { return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-
-// ── 색 섞기 ──
-const CUBE = { '000': [255, 255, 255], '100': [236, 58, 62], '010': [255, 213, 48], '001': [48, 112, 226], '110': [255, 140, 36], '011': [58, 176, 84], '101': [140, 74, 200], '111': [122, 78, 48] };
-function mixColor([r, y, b, w]) {
-  const m = Math.max(r, y, b), t = r + y + b + w; if (!t) return '#ffffff'; if (!m) return '#fdfdfd'; const p = [r / m, y / m, b / m], pale = w / t * .95, out = [0, 0, 0];
-  for (const k in CUBE) { let q = 1; for (let i = 0; i < 3; i++) q *= k[i] === '1' ? p[i] : 1 - p[i]; CUBE[k].forEach((v, i) => out[i] += v * q); }
-  return '#' + out.map(v => Math.round(v + (255 - v) * pale).toString(16).padStart(2, '0')).join('');
-}
-const gcd = (a, b) => b ? gcd(b, a % b) : a;
-const ratio = a => { const k = a.reduce(gcd) || 1; return a.map(v => v / k).join(); };
-
-// ── 선 ──
-function smooth(p) { // 점 사이를 부드럽게 잇고 7픽셀마다 나눈다
-  const raw = []; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(p.length - 1, i + 2)]; for (let u = 0; u < 1; u += .05) raw.push([0, 1].map(k => .5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u ** 3))); } raw.push(p.at(-1));
-  return even(raw, 7);
-}
-function even(raw, gap) { const out = [raw[0]]; let left = gap; for (let i = 1; i < raw.length; i++) { let a = raw[i - 1]; const b = raw[i]; let d = Math.hypot(b[0] - a[0], b[1] - a[1]); while (d >= left) { a = [a[0] + (b[0] - a[0]) * left / d, a[1] + (b[1] - a[1]) * left / d]; out.push(a); d -= left; left = gap; } left -= d; } if (left < gap * .7) out.push(raw.at(-1)); return out; }
-const tuck = p => p.map(([x, y]) => { const d = Math.hypot(x / 150, y / 175); return d > .95 ? [x * .95 / d, y * .95 / d] : [x, y]; }); // 얼굴 밖으로 나간 점은 안쪽으로 당긴다
-CHARS.forEach(c => { c.lines = c.lines.map(tuck); c.sym = c.sym.map(tuck); });
-const flip = p => p.map(([x, y]) => [-x, y]);
-const inAny = (area, x, y) => area.some(([cx, cy, a, b]) => ((x - cx) / a) ** 2 + ((y - cy) / b) ** 2 <= 1);
-function apart(a, b) { const near = (p, q) => p.reduce((s, u) => s + Math.min(...q.map(v => Math.hypot(u[0] - v[0], u[1] - v[1]))), 0) / p.length; return Math.max(near(a, b), near(b, a)); }
-
-// ── 분장 순서 ──
-function stepsOf(ch, cfg) {
-  const out = [], L = ch.lines.map(smooth), R = ch.sym.map(smooth);
-  if (cfg.mix) out.push({ k: 'mix' }); out.push({ k: 'fill' });
-  if (cfg.mirror) out.push({ k: 'trace', lines: L }, { k: 'mirror', lines: R }); else out.push({ k: 'trace', lines: [...L, ...R.flatMap(p => [p, flip(p)])] });
-  if (cfg.parts) out.push({ k: 'parts' }); return out;
-}
-function newDay(n, up = freshUp(), rng = Math.random) {
-  const cfg = dayOf(n), s = { n, cfg, up, rng, t: 0, left: cfg.time, served: 0, claps: 0, money: 0, paint: [], ver: 0, off: { x: 0, y: 0 }, hold: null, ev: [], end: null, sid: 0, made: [] };
-  newActor(s); return s;
-}
-function newActor(s) {
-  s.ch = CHARS[s.cfg.cast[s.served]]; s.color = mixColor(s.ch.mix); s.skin = Math.floor(s.rng() * 3); s.hair = Math.floor(s.rng() * 4); s.steps = stepsOf(s.ch, s.cfg); s.si = 0; s.marks = []; s.paint = []; s.ver++; s.worn = [];
-  s.phase = 'work'; s.at = 0; s.tick = s.cfg.sneeze ? 4 + s.rng() * 2 : 1e9; s.sneeze = 0; s.hold = null; begin(s);
-}
-function begin(s) {
-  const p = s.now = { ...s.steps[s.si], t: 0, bad: 0, gone: 0 };
-  if (p.k === 'mix') p.cup = [0, 0, 0, 0];
-  if (p.k === 'fill') { p.cells = []; p.out = []; for (let x = -150; x <= 150; x += CELL) for (let y = -175; y <= 175; y += CELL) if (inAny([FACE], x, y)) (inAny(s.ch.area, x, y) ? p.cells : p.out).push({ x, y, on: false }); p.done = 0; p.spill = 0; }
-  if (p.k === 'trace') { p.li = 0; p.i = 0; p.sum = 0; p.cnt = 0; }
-  if (p.k === 'mirror') { p.left = p.lines.map((l, i) => i); p.sc = []; p.draw = null; p.lines.forEach(l => stroke(s, flip(l), 8, INKC)); }
-  if (p.k === 'parts') { p.put = s.ch.parts.map(() => false); p.sc = []; }
-}
-const INKC = '#33233f';
-const grade = v => v >= .9 ? 3 : v >= .75 ? 2 : 1;
-function finish(s, v) { // 놀이 하나를 마친다
-  v = Math.max(0, Math.min(1, v - s.now.bad)); s.marks.push(v); s.hold = null; s.ev.push({ k: 'step', g: grade(v), what: s.now.k });
-  if (++s.si < s.steps.length) return begin(s);
-  const m = s.marks.reduce((a, b) => a + b) / s.marks.length, c = grade(m); s.claps += c; s.served++; s.money += 8 + c * 8; s.phase = 'show'; s.at = 2.4; s.got = c; s.off = { x: 0, y: 0 }; s.made.push([s.ch.id, c]); s.now = { k: 'none' }; s.ev.push({ k: 'show', c });
-}
-function stroke(s, pts, r, c) { s.sid++; for (let i = 1; i < pts.length; i++) s.paint.push([pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], r, c, s.sid]); }
-const ink = (s, a, b, r, c) => s.paint.push([a[0], a[1], b[0], b[1], r, c, s.sid]);
-
-// ── 물감 ──
-const live = s => s.phase === 'work' && !s.end;
-function tube(s, i) {
-  const p = s.now; if (!live(s) || p.k !== 'mix') return false; p.cup[i]++; s.ev.push({ k: 'drop', i });
-  if (ratio(p.cup) === ratio(s.ch.mix)) finish(s, 1 - p.gone * .12); else if (p.cup.reduce((a, b) => a + b) >= 6) wash(s); return true;
-}
-function wash(s) { const p = s.now; if (!live(s) || p.k !== 'mix' || !p.cup.some(Boolean)) return false; p.cup = [0, 0, 0, 0]; p.gone++; s.ev.push({ k: 'wash' }); return true; }
-
-// ── 손가락 ──
-const spongeOf = s => 34 + s.up.sponge * 9;
-function down(s, x, y) {
-  if (!live(s)) return; const p = s.now, q = [x - s.off.x, y - s.off.y]; if (p.k === 'mix' || p.k === 'parts' || p.k === 'none') return;
-  if (s.sneeze > 0 && s.sneeze < .45) return;
-  if (p.k === 'trace') { const l = p.lines[p.li], d = j => Math.hypot(l[j][0] - q[0], l[j][1] - q[1]); if (!p.i && d(l.length - 1) < d(0)) l.reverse(); if (d(p.i) > 46) { s.ev.push({ k: 'start' }); return; } }
-  s.sid++; s.hold = { x, y, p: q }; if (p.k === 'mirror') p.draw = [q]; if (p.k === 'fill') dab(s, q, q);
-}
-function grab(s, i, x, y) { if (!live(s) || s.now.k !== 'parts' || s.now.put[i]) return false; s.hold = { part: i, x, y }; s.ev.push({ k: 'grab' }); return true; }
-function move(s, x, y) { const h = s.hold; if (!h) return; h.x = x; h.y = y; if (h.part === undefined) work(s); }
-function work(s) {
-  const h = s.hold, p = s.now; let q = [h.x - s.off.x, h.y - s.off.y]; const a = h.p, L = Math.hypot(q[0] - a[0], q[1] - a[1]); if (L < 2) return;
-  if (p.k === 'fill') { h.p = q; dab(s, a, q); return; }
-  if (p.k === 'mirror') { h.p = q; p.draw.push(q); ink(s, a, q, 8, INKC); return; }
-  if (p.k !== 'trace') return;
-  const l = p.lines[p.li], m = Math.ceil(L / 7); let last = a;
-  for (let k = 1; k <= m; k++) {
-    let u = [a[0] + (q[0] - a[0]) * k / m, a[1] + (q[1] - a[1]) * k / m], best = p.i, bd = 1e9; for (let j = p.i; j <= Math.min(l.length - 1, p.i + 5); j++) { const d = Math.hypot(l[j][0] - u[0], l[j][1] - u[1]); if (d < bd) { bd = d; best = j; } }
-    if (bd > 46) { p.bad += .05; s.hold = null; s.ev.push({ k: 'off' }); return; }
-    const pull = s.up.steady * .2; u = [u[0] + (l[best][0] - u[0]) * pull, u[1] + (l[best][1] - u[1]) * pull]; p.i = best; p.sum += bd * (1 - pull); p.cnt++; ink(s, last, u, 8, INKC); last = u;
-    if (p.i >= l.length - 2) { ink(s, last, l.at(-1), 8, INKC); p.i = 0; p.li++; s.hold = null; s.ev.push({ k: 'line', left: p.lines.length - p.li }); if (p.li >= p.lines.length) finish(s, 1 - Math.max(0, p.sum / p.cnt - 3) / 22); return; }
-  }
-  h.p = q;
-}
-function dab(s, a, b) {
-  const p = s.now, R = spongeOf(s), m = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 14) || 1; ink(s, a, [b[0] + .1, b[1]], R * 2, s.color);
-  for (let i = 0; i <= m; i++) { const x = a[0] + (b[0] - a[0]) * i / m, y = a[1] + (b[1] - a[1]) * i / m; for (const c of p.cells) if (!c.on && Math.hypot(c.x - x, c.y - y) < R) { c.on = true; p.done++; } for (const c of p.out) if (!c.on && Math.hypot(c.x - x, c.y - y) < 27) { c.on = true; p.spill++; } }
-  s.ev.push({ k: 'dab', x: b[0], y: b[1] }); if (p.done >= p.cells.length * .96) { p.full = true; finish(s, 1 - Math.max(0, p.spill / p.cells.length - .2) * .8); }
-}
-function up(s) {
-  const h = s.hold, p = s.now; s.hold = null; if (!h || !live(s)) return;
-  if (h.part !== undefined) {
-    const [k, tx, ty] = s.ch.parts[h.part], x = h.x - s.off.x, y = h.y - s.off.y, d = Math.hypot(x - tx, y - ty); if (d > 75) { if (d < 330) { p.bad += .06; p.peek = .9; s.ev.push({ k: 'miss' }); } return; }
-    p.put[h.part] = true; p.sc.push(1 - Math.max(0, d - 8) / 80); s.worn.push([k, x, y, tx < 0 ? -1 : 1]); s.ev.push({ k: 'stick', x, y }); if (p.put.every(Boolean)) finish(s, p.sc.reduce((a, b) => a + b) / p.sc.length); return;
-  }
-  if (p.k === 'mirror' && p.draw) {
-    const d = even(p.draw, 7); p.draw = null; const got = p.left.map(i => ({ i, m: d.length > 2 ? apart(d, p.lines[i]) : 999 })).sort((a, b) => a.m - b.m)[0];
-    if (got.m > 40) { s.paint = s.paint.filter(q => q[6] !== s.sid); s.ver++; if (d.length > 3) { p.bad += .05; p.peek = 1; s.ev.push({ k: 'again' }); } return; }
-    p.left = p.left.filter(i => i !== got.i); p.sc.push(1 - Math.max(0, got.m - 7) / 36); s.ev.push({ k: 'line', left: p.left.length }); if (!p.left.length) finish(s, p.sc.reduce((a, b) => a + b) / p.sc.length);
-  }
-}
-function step(s, dt) {
-  if (s.end) return; s.t += dt; s.left -= dt;
-  if (s.phase === 'show') { s.at -= dt; if (s.at <= 0) { if (s.served >= s.cfg.n) s.end = s.claps >= s.cfg.need ? 'win' : 'lose'; else { newActor(s); s.ev.push({ k: 'enter' }); } } return; }
-  const p = s.now; p.t += dt; if (p.peek > 0) p.peek -= dt;
-  // 재채기: 1초 남짓 신호를 주고, 그때 손이 닿아 있으면 번진다
-  if (s.sneeze > 0) {
-    s.sneeze -= dt; if (s.sneeze <= .45 && !s.blew) { s.blew = true; const h = s.hold; s.ev.push({ k: 'achoo', hit: !!(h && h.part === undefined) }); if (h && h.part === undefined) { p.bad += .15; if (p.k !== 'fill') { ink(s, h.p, [h.p[0] + 60, h.p[1] - 40], 8, INKC); if (p.k === 'mirror') { s.paint = s.paint.filter(q => q[6] !== s.sid); s.ver++; p.draw = null; } } s.hold = null; } }
-    if (s.sneeze <= 0) s.tick = s.cfg.sneeze * (.8 + s.rng() * .5) + s.up.candy * 1.5;
-  } else if (p.k !== 'mix' && p.k !== 'parts') { s.tick -= dt; if (s.tick <= 0) { s.sneeze = 1.5 + s.up.candy * .25; s.blew = false; s.ev.push({ k: 'warn' }); } }
-  const m = s.cfg.move || 0; s.off = { x: Math.sin(s.t * 1.7) * 13 * m, y: Math.sin(s.t * 2.9) * 5 * m }; if (s.sneeze > 0 && s.sneeze < .45) s.off.y += Math.sin(s.sneeze / .45 * Math.PI) * 44;
-  if (s.hold && s.hold.part === undefined && m) work(s);
-  if (s.left <= 0) s.end = s.claps >= s.cfg.need ? 'win' : 'lose';
-}
-const starsOf = s => s.end !== 'win' ? 0 : 1 + (s.claps >= s.cfg.need + 1) + (s.claps >= s.cfg.n * 3);
-const payOf = s => s.money + starsOf(s) * 10 + (s.end === 'win' ? Math.round(Math.max(0, s.left) / 3) : 0);
-if (typeof module !== 'undefined') module.exports = { CHARS, DAYS, UPGRADES, FACE, freshUp, dayOf, seeded, mixColor, ratio, smooth, flip, apart, stepsOf, inAny, spongeOf, newDay, newActor, tube, wash, down, move, up, grab, step, starsOf, payOf };
+const need = (s, p) => { if (p.pick === p.want) return false; s.ev.push({ k: 'no', x: 200, y: 0, s: '먼저 색을 골라요' }); return true; };
+// 문질러 채우는 놀이의 손놀림
+const brush = (R, after) => ({ down(s, p, x, y) { if (p.opt && choose(s, p, x, y)) { s.hold = null; return; } if (p.out || p.opt && need(s, p)) { s.hold = null; return; } s.hold.at = [x, y]; p.ink.push([[x, y]]); }, move(s, p, x, y) { const h = s.hold; if (!h || !h.at || p.out) return; rub(p.cells, h.at, [x, y], R(s)); if (p.extra) rub(p.extra, h.at, [x, y], 10); p.ink[p.ink.length - 1].push([x, y]); h.at = [x, y]; s.ev.push({ k: 'dab', x, y }); if (p.cells.filter(c => c.on).length >= p.cells.length * .96) { s.hold = null; after(s, p); } } });
+// 점선을 따라 그리는 놀이
+const even = (raw, gap = 9) => { const out = []; for (let i = 0; i < raw.length - 1; i++) { const a = raw[Math.max(0, i - 1)], b = raw[i], c = raw[i + 1], d = raw[Math.min(raw.length - 1, i + 2)], n = Math.ceil(dist(...b, ...c) / gap); for (let j = 0; j < n; j++) { const u = j / n; out.push([0, 1].map(k => .5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u ** 3))); } } out.push(raw[raw.length - 1]); return out; };
+const draw = (icon, tell, lines, free) => ({ icon, tell, open(s, p) { p.lines = lines(s).map(l => even(l)); p.li = 0; p.i = 0; p.sum = 0; p.cnt = 0; p.ink = []; },
+  down(s, p, x, y) { const l = p.lines[p.li]; if (p.out) return; if (!p.i && dist(x, y, ...l[l.length - 1]) < dist(x, y, ...l[0])) l.reverse(); if (dist(x, y, ...l[p.i]) > 66) { s.hold = null; s.ev.push({ k: 'no', x: l[p.i][0], y: l[p.i][1] - 50, s: '노란 점에서 시작!' }); return; } p.ink.push([[x, y]]); s.hold.at = [x, y]; },
+  move(s, p, x, y) { const h = s.hold, l = p.lines[p.li]; if (!h || !h.at || p.out) return; const n = Math.ceil(dist(...h.at, x, y) / 8), a = h.at; for (let k = 1; k <= n; k++) { const q = [a[0] + (x - a[0]) * k / n, a[1] + (y - a[1]) * k / n]; let bi = p.i, bd = 1e9; for (let j = p.i; j <= Math.min(l.length - 1, p.i + 6); j++) { const d = dist(...l[j], ...q); if (d < bd) { bd = d; bi = j; } }
+      if (bd > 62) { p.bad += .04; s.hold = null; s.ev.push({ k: 'no', x: q[0], y: q[1] - 60, s: '점선에서 벗어났어요' }); return; } const u = .3 + s.up.steady * .15; p.i = bi; p.sum += bd * (1 - s.up.steady * .15); p.cnt++; p.ink[p.ink.length - 1].push([q[0] + (l[bi][0] - q[0]) * u, q[1] + (l[bi][1] - q[1]) * u]);
+      if (p.i >= l.length - 2) { p.i = 0; p.li++; s.hold = null; s.ev.push({ k: 'snap', x: q[0], y: q[1], s: '슥!' }); if (p.li >= p.lines.length) p.out = .01; return; } } h.at = [x, y]; },
+  step(s, p, dt) { if (p.out && (p.out += dt) > .7) G.done(s, 1 - Math.max(0, p.sum / p.cnt - 9) / (46 / s.cfg.v) - slow(p.t, free, 40)); } });
+const PLAYS = {
+  tone: { icon: '🧴', tell: '피부와 똑같은 색을 골라요',
+    open(s, p) { const k = s.round.skin, a = clamp(k - 1, 0, 2); p.opt = shuffle(s.rng, [a, a + 1, a + 2]); p.want = k; p.no = []; p.test = -1; },
+    down(s, p, x, y) { if (p.out) return; const i = p.opt.findIndex((_, i) => Math.abs(x - 455) < 115 && Math.abs(y - PAL(i * 1.6, 4.2)[1]) < 72); if (i < 0 || p.no.includes(p.opt[i])) return; p.test = p.opt[i]; if (p.test === p.want) { p.out = .01; s.ev.push({ k: 'ok', x: 0, y: -100, s: '피부와 딱 맞아요!' }); } else { p.bad += .15; p.no.push(p.test); s.ev.push({ k: 'no', x: 0, y: -100, s: p.test < p.want ? '피부보다 밝아요' : '피부보다 어두워요' }); } },
+    step(s, p, dt) { if (p.out && (p.out += dt) > 1) G.done(s, 1 - slow(p.t, 11, 40)); } },
+  base: { icon: '🧽', tell: '퍼프로 얼굴을 골고루 톡톡 문질러요', open(s, p) { const F = FACE; p.cells = grid(F.x - F.a, F.y - F.b, F.x + F.a, F.y + F.b, (x, y) => ((x - F.x) / (F.a - 8)) ** 2 + ((y - F.y) / (F.b - 8)) ** 2 < 1, 26); p.ink = []; },
+    ...brush(s => 50 + s.up.sponge * 9, (s, p) => { p.out = .01; s.ev.push({ k: 'ok', x: 0, y: -120, s: '피부가 환해졌어요!' }); }), step(s, p, dt) { if (p.out && (p.out += dt) > .8) G.done(s, 1 - slow(p.t, 14, 34)); } },
+  brow: draw('✏️', '점선을 따라 눈썹을 그려요', s => { const b = BROWS[s.round.brow].map(([x, y]) => [x * 1.02, y + 10]); return [b.map(([x, y]) => [-x, y]), b]; }, 12),
+  shadow: { icon: '🎨', tell: '색을 골라 눈두덩에 발라요', open(s, p) { p.ph = 0; p.done = []; this.set(s, p); },
+    set(s, p) { p.want = s.round.shadow[p.ph]; p.pick = -1; p.opt = palette(s, SHADES, p.want, s.n < 7 ? 4 : 5); p.cells = copy(p.ph ? LID.filter(c => c.x > 75) : LID); p.ink = []; },
+    ...brush(s => 44 + s.up.sponge * 8, (s, p) => { p.done.push(p.want); s.ev.push({ k: 'ok', x: 0, y: -140, s: p.ph ? '눈매가 깊어졌어요!' : '이제 눈꼬리에 진한 색!' }); if (p.ph) p.out = .01; else { p.ph = 1; PLAYS.shadow.set(s, p); } }), step(s, p, dt) { if (p.out && (p.out += dt) > .8) G.done(s, 1 - slow(p.t, 22, 40)); } },
+  liner: draw('🖋️', '속눈썹 바로 위에 선을 그려요', () => [[[-236, 72], [-150, 108], [-40, 130], [70, 126], [170, 98], [232, 62], [272, 22]]], 9),
+  lash: { icon: '👁️', tell: '속눈썹을 아래에서 위로 쓸어 올려요', open(s, p) { p.l = LASH.map(() => 0); },
+    move(s, p, x, y) { const h = s.hold; if (!h || p.out) return; const a = h.at || [x, y], n = Math.ceil(dist(...a, x, y) / 12) || 1, R = 34 + s.up.candy * 6; for (let k = 0; k <= n; k++) { const q = [a[0] + (x - a[0]) * k / n, a[1] + (y - a[1]) * k / n]; LASH.forEach((l, i) => { if (p.l[i] === 0 && dist(...q, ...l.r) < R) p.l[i] = 1; else if (p.l[i] === 1 && dist(...q, ...l.t) < R + 14) { p.l[i] = 2; s.ev.push({ k: 'snap', x: l.t[0], y: l.t[1] }); } }); } h.at = [x, y]; if (p.l.every(v => v === 2)) { p.out = .01; s.ev.push({ k: 'ok', x: 0, y: 200, s: '속눈썹이 쫙!' }); } },
+    up(s, p) { p.l = p.l.map(v => v === 1 ? 0 : v); }, step(s, p, dt) { if (p.out && (p.out += dt) > .8) G.done(s, 1 - slow(p.t, 16, 36)); } },
+  cheek: { icon: '🌸', tell: '색을 골라 양쪽 볼을 똑같이 톡톡!', open(s, p) { [p.want, p.n] = s.round.cheek; p.pick = -1; p.opt = palette(s, CHEEKS, p.want, 3); p.lv = [0, 0]; },
+    down(s, p, x, y) { if (p.out || choose(s, p, x, y)) return; const i = [-1, 1].findIndex(d => dist(x, y, d * 100, 95) < 82); if (i < 0 || need(s, p)) return; if (++p.lv[i] > p.n) { p.lv[i] = 0; p.bad += .05; s.ev.push({ k: 'no', x: [-100, 100][i], y: 0, s: '너무 진해요. 다시!' }); return; } s.ev.push({ k: 'pat', x: [-100, 100][i], y: 95, n: p.lv[i] }); },
+    step(s, p, dt) { if (p.lv.every(v => v === p.n)) { if (!p.out) s.ev.push({ k: 'ok', x: 0, y: -110, s: '발그레, 예쁜 볼!' }); p.out = (p.out || 0) + dt; if (p.out > .8) G.done(s, 1 - slow(p.t, 13, 36)); } } },
+  lip: { icon: '💄', tell: '색을 골라 입술 안쪽만 발라요', open(s, p) { p.want = s.round.lip; p.pick = -1; p.opt = palette(s, LIPS, p.want, s.n < 6 ? 4 : 5); p.cells = copy(LIP); p.extra = copy(LIPOUT); p.ink = []; },
+    ...brush(s => 29 + s.up.sponge * 6, (s, p) => { p.out = .01; p.spill = p.extra.filter(c => c.on).length; s.ev.push({ k: 'ok', x: 0, y: -160, s: p.spill < 8 ? '깔끔하게 발랐어요!' : '예쁜 색이에요!' }); }), step(s, p, dt) { if (p.out && (p.out += dt) > .8) G.done(s, 1 - Math.max(0, p.spill - 6) * .012 - slow(p.t, 18, 40)); } }
+};
+const G = makeCore({ UPGRADES, ROUNDS, DAYS, PLAYS, more: '인기 화장대', moreTime: 190 });
+// ── 자유 화장대: 시간과 점수 없이 마음대로 (0일째로 시작한다. 끝없는 판의 놀이 목록에는 끼지 않게 숨겨 둔다) ──
+const DARK = [['#2a1c2a', '검정'], ['#8a5236', '갈색']], SHAPE = [['#6b4030', '아치'], ['#6b4030', '일자'], ['#6b4030', '둥근']];
+const KIT = [['shadow', '🎨', '섀도', SHADES], ['liner', '🖋️', '라인', DARK], ['lash', '👁️', '속눈썹', DARK], ['brow', '✏️', '눈썹', SHAPE], ['cheek', '🌸', '볼', CHEEKS], ['lip', '💄', '입술', LIPS]];
+const KITPOS = i => [-530 + i % 2 * 118, -205 + (i / 2 | 0) * 112], FBTN = [['snap', '📸 찰칵!'], ['wipe', '지우기'], ['next', '다음 손님']], FPOS = i => [-471, 122 + i * 78];
+const ZONE = { shadow: [80, -14, 66], liner: [80, -4, 66], lash: [80, -4, 66], brow: [86, -66, 66], cheek: [100, 95, 72], lip: [0, 148, 78] };
+Object.defineProperty(PLAYS, 'free', { value: { icon: '💖', tell: '색을 고르고 얼굴에 발라요', open(s, p) { p.tool = 5; p.col = 0; p.look = {}; },
+  down(s, p, x, y) {
+    const k = KIT.findIndex((_, i) => Math.abs(x - KITPOS(i)[0]) < 57 && Math.abs(y - KITPOS(i)[1]) < 54); if (k >= 0) { p.tool = k; p.col = 0; s.hold = null; s.ev.push({ k: 'grab' }); return; }
+    const b = FBTN.findIndex((_, i) => Math.abs(x + 471) < 118 && Math.abs(y - FPOS(i)[1]) < 37); if (b >= 0) { s.hold = null; if (b) p.look = {}; if (b === 2) { const l = Object.values(ROUNDS); s.round = l[(l.indexOf(s.round) + 1) % l.length]; } s.ev.push(b ? { k: 'enter' } : { k: 'photo', look: { ...p.look } }); return; }
+    const opt = KIT[p.tool][3], c = opt.findIndex((_, i) => dist(x, y, ...PAL(i, opt.length)) < 50); if (c >= 0) { p.col = c; s.hold = null; s.ev.push({ k: 'grab' }); return; }
+    const t = KIT[p.tool][0], [zx, zy, zr] = ZONE[t]; if (dist(Math.abs(x), y, zx, zy) > zr) return; const old = p.look[t];
+    p.look[t] = t === 'cheek' ? [p.col, old && old[0] === p.col ? old[1] % 3 + 1 : 1] : t === 'shadow' ? [p.col, old && old[1] !== undefined && old[0] !== p.col ? old[0] : p.col] : t === 'liner' || t === 'lash' ? DARK[p.col][0] : p.col; s.ev.push({ k: 'snap', x, y });
+  } } });
+{ const day = G.newDay; G.newDay = (n, up, rng = Math.random, ease) => { if (n) return day(n, up, rng, ease); const s = { ...day(1, up, rng), n: 0, cfg: { free: true, name: '자유 화장대', hint: '마음대로 화장해 봐요', list: [], need: 0, v: 1 }, steps: [], left: Infinity, ev: [], phase: 'work', round: pick(rng, Object.values(ROUNDS)) }; s.now = { k: 'free', t: 0, bad: 0 }; PLAYS.free.open(s, s.now); return s; }; }
+if (typeof module !== 'undefined') module.exports = { G, PAL, LASH, LID, LIP, SKINS, SHADES, LIPS, CHEEKS };

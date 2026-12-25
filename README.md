@@ -3,6 +3,10 @@
 태블릿으로 하는 어린이 직업체험 게임 모음입니다. 광고, 결제, 회원가입이 없고 기록은 기기 안에만 저장됩니다.
 
 - 메인 화면: https://lifechange-2030.github.io/kids-vet-game/
+- 유튜버: https://lifechange-2030.github.io/kids-vet-game/youtuber/
+- 천체물리학자: https://lifechange-2030.github.io/kids-vet-game/astro/
+- 영어선생님: https://lifechange-2030.github.io/kids-vet-game/english/
+- 과학자: https://lifechange-2030.github.io/kids-vet-game/science/
 - 의사: https://lifechange-2030.github.io/kids-vet-game/doctor/
 - 메이크업 아티스트: https://lifechange-2030.github.io/kids-vet-game/makeup/
 - 헤어드레서: https://lifechange-2030.github.io/kids-vet-game/hair/

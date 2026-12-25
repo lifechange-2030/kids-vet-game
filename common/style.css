@@ -1,5 +1,5 @@
-/* 분장 게임의 단추와 메뉴 모양 (게임 장면은 캔버스에 그린다) */
-:root { --ink:#43182f; --red:#e8433a; --sun:#ffc531; --line:4px solid var(--ink); }
+/* 새 게임 네 편이 함께 쓰는 단추와 메뉴 모양 (색은 각 게임의 index.html에서 정한다) */
+:root { --ink:#1f2850; --sun:#ffc531; --node:#b9c4dd; --veil:rgba(20,26,60,.62); --line:4px solid var(--ink); }
 * { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
 html,body { height:100%; overflow:hidden; background:var(--ink); overscroll-behavior:none; }
 body { font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif; color:var(--ink); user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; word-break:keep-all; }
@@ -23,7 +23,7 @@ button:focus-visible { outline:5px solid #6cc4ff; outline-offset:3px; }
 .pill i { width:28px; height:28px; border-radius:50%; background:var(--sun); border:3px solid var(--ink); }
 .map { position:absolute; left:40px; top:186px; width:750px; display:grid; grid-template-columns:repeat(5,1fr); gap:14px 12px; }
 .node { height:138px; border:var(--line); border-radius:22px; background:#fff; box-shadow:0 6px 0 var(--ink); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:18px; line-height:1.2; padding:4px 2px; }
-.node b { font-size:44px; line-height:1; font-weight:900; } .node.now { background:var(--sun); animation:bob 1s infinite; } .node:disabled { background:#e6b5c0; opacity:.85; box-shadow:none; }
+.node b { font-size:44px; line-height:1; font-weight:900; } .node.now { background:var(--sun); animation:bob 1s infinite; } .node:disabled { background:var(--node); opacity:.85; box-shadow:none; }
 .node.wide { grid-column:1/-1; height:84px; flex-direction:row; gap:16px; font-size:28px; }
 @keyframes bob { 50% { transform:translateY(-6px); } }
 .stars { font-size:24px; letter-spacing:2px; color:#cfd5e4; } .stars em { font-style:normal; color:#f0a400; }
@@ -31,7 +31,7 @@ button:focus-visible { outline:5px solid #6cc4ff; outline-offset:3px; }
 .garage h2 { font-size:28px; font-weight:900; } .up { display:grid; grid-template-columns:1fr auto; align-items:center; gap:6px 12px; }
 .up .btn { min-height:60px; padding:4px 18px; min-width:112px; } .dots { display:flex; gap:6px; } .dots i { width:34px; height:13px; border:3px solid var(--ink); border-radius:8px; } .dots i.on { background:#36b37e; }
 
-.veil { position:absolute; inset:0; background:rgba(67,24,47,.6); display:grid; place-items:center; pointer-events:auto; }
+.veil { position:absolute; inset:0; background:var(--veil); display:grid; place-items:center; pointer-events:auto; }
 .pop { width:680px; background:#fff; border:var(--line); border-radius:30px; padding:30px 34px; display:flex; flex-direction:column; align-items:center; gap:18px; text-align:center; animation:in .35s; }
 @keyframes in { 0% { transform:scale(.6); opacity:0; } 70% { transform:scale(1.05); } }
 .pop h2 { font-size:52px; font-weight:900; line-height:1.1; } .pop p { font-weight:600; }
@@ -41,4 +41,4 @@ button:focus-visible { outline:5px solid #6cc4ff; outline-offset:3px; }
 @media (prefers-reduced-motion:reduce) { * { animation:none !important; } }
 
 .pause { position:absolute; right:10px; top:6px; width:64px; height:50px; border:var(--line); border-radius:16px; background:#fff; font-size:20px; font-weight:900; }
-.free { background:#7fe0cf !important; } a.btn { color:inherit; text-decoration:none; display:flex; align-items:center; pointer-events:auto; }
+a.btn { color:inherit; text-decoration:none; display:flex; align-items:center; pointer-events:auto; }
