@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<!-- 세 가지 직업체험 게임 가운데 하나를 고르는 메인 화면 -->
+<!-- 네 가지 직업체험 게임 가운데 하나를 고르는 메인 화면 -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -14,19 +14,21 @@
 html,body { height:100%; }
 body { --ink:#1f2850; min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(18px,4vh,38px); padding:20px; background:#ffd76a; color:var(--ink); font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif; word-break:keep-all; user-select:none; -webkit-user-select:none; }
 h1 { font-size:clamp(38px,7vw,84px); font-weight:900; letter-spacing:-.04em; line-height:1.05; text-align:center; }
-nav { width:min(1120px,100%); display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(12px,2.2vw,26px); }
+nav { width:min(1240px,100%); display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(12px,2.2vw,26px); }
 a { display:flex; flex-direction:column; color:inherit; text-decoration:none; border:5px solid var(--ink); border-radius:30px; overflow:hidden; background:#fff; box-shadow:0 9px 0 var(--ink); touch-action:manipulation; }
 a:active { transform:translateY(7px); box-shadow:0 2px 0 var(--ink); }
 a:focus-visible { outline:6px solid #3f7de0; outline-offset:4px; }
 svg { display:block; width:100%; height:auto; }
 b { font-size:clamp(22px,3vw,36px); font-weight:900; padding:14px 12px 0; text-align:center; }
 span { font-size:clamp(15px,1.7vw,20px); font-weight:700; padding:2px 12px 18px; text-align:center; }
+@media (orientation:portrait) { nav { grid-template-columns:repeat(2,1fr); } }
 @media (orientation:portrait) and (max-width:700px) { body { justify-content:flex-start; } nav { grid-template-columns:1fr; } svg { max-height:26vh; } }
 </style>
 </head>
 <body>
 <h1>오늘은 뭐가 될까?</h1>
 <nav>
+<a href="police/index.html"><svg viewBox="0 0 340 260" aria-hidden="true"><rect width="340" height="260" fill="#a9c6f9"/><path d="M20 206V92h70v114M112 206V52h84v154M222 206V104h92v102" fill="#8fb4f5"/><path d="M0 206h340v54H0z" fill="#5d6794"/><g stroke="#1f2850" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M146 92h24v22h-24z" fill="#ff5a5a"/><path d="M170 92h24v22h-24z" fill="#3f8cff"/><path d="M94 160l24-40q4-6 12-6h84q8 0 13 6l31 40z" fill="#cfeeff"/><path d="M168 116v42" fill="none"/><path d="M34 176q0-18 18-18h226q28 0 28 28v24H34z" fill="#fff"/><path d="M36 184h268v14H36z" fill="#3f8cff" stroke="none"/><path d="M34 176q0-18 18-18h226q28 0 28 28v24H34z" fill="none"/><circle cx="98" cy="212" r="25" fill="#2a3150"/><circle cx="242" cy="212" r="25" fill="#2a3150"/><circle cx="98" cy="212" r="8" fill="#fff"/><circle cx="242" cy="212" r="8" fill="#fff"/></g><path d="M128 72l-18-20M170 66V38M212 72l18-20" stroke="#ffd23e" stroke-width="10" stroke-linecap="round"/></svg><b>경찰</b><span>번개 순찰차</span></a>
 <a href="baker/index.html"><svg viewBox="0 0 340 260" aria-hidden="true"><rect width="340" height="260" fill="#ffc3d0"/><path d="M0 206h340v54H0z" fill="#f0b37c"/><g stroke="#1f2850" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M116 138h108l-18 78h-72z" fill="#8fd3e8"/><path d="M146 146l6 62M170 146v62M194 146l-6 62" fill="none" stroke-width="5"/><path d="M98 142c-22-40 164-40 144 0z" fill="#e8a042"/><ellipse cx="170" cy="110" rx="62" ry="17" fill="#ff9fb8"/><ellipse cx="170" cy="90" rx="46" ry="16" fill="#ff9fb8"/><ellipse cx="170" cy="71" rx="28" ry="14" fill="#ff9fb8"/><path d="M170 66c-28-18-20-38 0-32 20-6 28 14 0 32z" fill="#ef4b4b"/><path d="M157 34l13-13 13 13z" fill="#5bb381"/></g></svg><b>제빵사</b><span>두근두근 빵집</span></a>
 <a href="firefighter/index.html"><svg viewBox="0 0 340 260" aria-hidden="true"><rect width="340" height="260" fill="#6f78c4"/><path d="M0 206h340v54H0z" fill="#4a5273"/><g stroke="#1f2850" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M270 196c-54 0-48-58-20-82 2 14 10 18 14 14-4-28 14-44 20-60 10 24 50 58 46 92-2 24-24 36-60 36z" fill="#f0472b"/><path d="M272 192c-26-4-24-34-4-48 14 14 34 16 32 32-2 12-14 16-28 16z" fill="#ffc531"/><path d="M26 126h146v78H26zM168 112h66q12 0 12 12v80h-78z" fill="#e8433a"/><path d="M184 128h46v32h-46z" fill="#bfe8ff"/><path d="M40 140h112v36H40z" fill="#6cc4ff"/><path d="M176 98h20v14h-20z" fill="#ff5a4d"/><path d="M204 98h20v14h-20z" fill="#5aa2ff"/><path d="M96 122l58-40 10 14-52 36z" fill="#ffc531"/><circle cx="66" cy="208" r="22" fill="#2a3150"/><circle cx="204" cy="208" r="22" fill="#2a3150"/><circle cx="66" cy="208" r="7" fill="#fff"/><circle cx="204" cy="208" r="7" fill="#fff"/></g><path d="M168 80Q214 36 258 96" fill="none" stroke="#1f2850" stroke-width="17" stroke-linecap="round"/><path d="M168 80Q214 36 258 96" fill="none" stroke="#7fd0ff" stroke-width="9" stroke-linecap="round"/></svg><b>소방관</b><span>출동! 소방관</span></a>
 <a href="vet/index.html"><svg viewBox="0 0 340 260" aria-hidden="true"><rect width="340" height="260" fill="#a9dcd3"/><path d="M0 206h340v54H0z" fill="#fff"/><g stroke="#1f2850" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M112 226c-10-70 126-70 116 0z" fill="#f3c98b"/><ellipse cx="170" cy="118" rx="80" ry="68" fill="#f3c98b"/><path d="M108 72c-44-10-62 50-48 90 8 18 30 14 36-6 4-20 8-36 22-62zM232 72c44-10 62 50 48 90-8 18-30 14-36-6-4-20-8-36-22-62z" fill="#c98a4b"/><ellipse cx="170" cy="150" rx="38" ry="28" fill="#fff3dc" stroke="none"/><path d="M155 134q15-8 30 0-4 16-15 16t-15-16z" fill="#1f2850"/><path d="M126 116q10-16 20 0M194 116q10-16 20 0M152 160q18 24 36 0" fill="none"/><path d="M128 184q42 30 84 0" fill="none" stroke="#e4574a" stroke-width="12"/></g><circle cx="170" cy="204" r="19" fill="#fff" stroke="#1f2850" stroke-width="6"/><path d="M170 194v20M160 204h20" stroke="#e4574a" stroke-width="7" stroke-linecap="round"/></svg><b>수의사</b><span>꼬마 수의사</span></a>
