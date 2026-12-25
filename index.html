@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<!-- 여섯 가지 직업체험 게임 가운데 하나를 고르는 메인 화면 -->
+<!-- 일곱 가지 직업체험 게임 가운데 하나를 고르는 메인 화면 -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -14,19 +14,21 @@
 html,body { height:100%; }
 body { --ink:#1f2850; min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(18px,4vh,38px); padding:20px; background:#ffd76a; color:var(--ink); font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif; word-break:keep-all; user-select:none; -webkit-user-select:none; }
 h1 { font-size:clamp(38px,min(7vw,9vh),84px); font-weight:900; letter-spacing:-.04em; line-height:1.05; text-align:center; }
-nav { width:min(900px,100%,118vh - 120px); display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(12px,1.6vw,22px); }
+nav { width:min(1180px,100%,157vh - 160px); display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(12px,1.6vw,22px); }
 a { display:flex; flex-direction:column; color:inherit; text-decoration:none; border:5px solid var(--ink); border-radius:30px; overflow:hidden; background:#fff; box-shadow:0 9px 0 var(--ink); touch-action:manipulation; }
 a:active { transform:translateY(7px); box-shadow:0 2px 0 var(--ink); }
 a:focus-visible { outline:6px solid #3f7de0; outline-offset:4px; }
 svg { display:block; width:100%; height:auto; }
-b { font-size:clamp(22px,min(3vw,3.4vh),36px); font-weight:900; padding:14px 12px 0; text-align:center; }
+b { font-size:clamp(20px,min(2.5vw,3.3vh),33px); font-weight:900; padding:14px 12px 0; text-align:center; }
 span { font-size:clamp(15px,1.7vw,20px); font-weight:700; padding:2px 12px 18px; text-align:center; }
+@media (orientation:portrait) { nav { grid-template-columns:repeat(3,1fr); width:min(900px,100%,78vh); } }
 @media (orientation:portrait) and (max-width:700px) { body { justify-content:flex-start; } nav { grid-template-columns:1fr; } svg { max-height:26vh; } }
 </style>
 </head>
 <body>
 <h1>오늘은 뭐가 될까?</h1>
 <nav>
+<a href="doctor/index.html"><svg viewBox="0 0 340 260" aria-hidden="true"><rect width="340" height="260" fill="#9fe0d6"/><path d="M0 206h340v54H0z" fill="#d9f5f0"/><g stroke="#1f2850" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M74 208c0-46 34-58 78-58s78 12 78 58z" fill="#fff"/><circle cx="152" cy="98" r="62" fill="#5a3b2e"/><ellipse cx="152" cy="108" rx="52" ry="48" fill="#ffd9b5"/><path d="M100 88q52-24 104 0" fill="none"/><circle cx="152" cy="72" r="16" fill="#d8e4ee"/><path d="M126 110q8-10 16 0M162 110q8-10 16 0M136 128q16 16 32 0" fill="none"/><path d="M122 154v14q0 18 18 18" fill="none"/><circle cx="148" cy="188" r="9" fill="#ff5470"/></g><g stroke="#1f2850" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M276 66v-16M276 134v16M242 100h-16M310 100h16M252 76l-11-11M300 76l11-11M252 124l-11 11M300 124l11 11"/><circle cx="276" cy="100" r="32" fill="#8fce4f"/><path d="M264 94v2M288 94v2M266 110q10 9 20 0" fill="none"/></g></svg><b>의사</b><span>튼튼 병원</span></a>
 <a href="makeup/index.html"><svg viewBox="0 0 340 260" aria-hidden="true"><rect width="340" height="260" fill="#ff9b8e"/><path d="M0 206h340v54H0z" fill="#ffe9b8"/><g stroke="#1f2850" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M92 92l10-58 48 30zM228 92l-10-58-48 30z" fill="#ff9d4d"/><ellipse cx="160" cy="132" rx="78" ry="82" fill="#ffdcbc"/><path d="M160 50a78 82 0 0 1 0 164z" fill="#ff8c24"/><path d="M236 116l-26 8M238 140l-28 2M232 164l-24-6M160 62v20" fill="none"/><path d="M122 122q12-15 24 0M174 122q12-15 24 0M140 164q20 22 40 0" fill="none"/><path d="M160 142v8" fill="none"/></g><g stroke="#1f2850" stroke-width="6" stroke-linejoin="round" transform="rotate(28 286 120)"><rect x="278" y="110" width="17" height="86" rx="8" fill="#f2c078"/><rect x="273" y="92" width="27" height="20" rx="4" fill="#cfd5e4"/><path d="M275 92c-6-26 4-38 12-48 8 10 17 22 11 48z" fill="#ec3a3e"/></g></svg><b>메이크업 아티스트</b><span>변신 분장실</span></a>
 <a href="hair/index.html"><svg viewBox="0 0 340 260" aria-hidden="true"><rect width="340" height="260" fill="#d8c4fb"/><path d="M0 206h340v54H0z" fill="#8fd8f7"/><g stroke="#1f2850" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M92 206V120c0-104 156-104 156 0v86z" fill="#ff6fa8"/><path d="M170 42c54 0 78 30 78 78v86h-78z" fill="#a06bea"/><ellipse cx="170" cy="138" rx="55" ry="62" fill="#ffd9b5"/><path d="M112 118c4-62 112-62 116 0-20-8-34-14-58-14s-38 6-58 14z" fill="#ff6fa8"/><path d="M170 72c34 2 56 18 58 46-20-8-34-14-58-14z" fill="#a06bea"/><path d="M138 144q10-14 20 0M182 144q10-14 20 0M150 168q20 20 40 0" fill="none"/></g><g stroke="#1f2850" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M262 60l34 74M306 60l-34 74" stroke="#1f2850" stroke-width="15"/><path d="M262 60l34 74M306 60l-34 74" stroke="#fff" stroke-width="6"/><circle cx="264" cy="148" r="15" fill="#ffc531"/><circle cx="304" cy="148" r="15" fill="#ffc531"/></g></svg><b>헤어드레서</b><span>싹둑 미용실</span></a>
 <a href="police/index.html"><svg viewBox="0 0 340 260" aria-hidden="true"><rect width="340" height="260" fill="#a9c6f9"/><path d="M20 206V92h70v114M112 206V52h84v154M222 206V104h92v102" fill="#8fb4f5"/><path d="M0 206h340v54H0z" fill="#5d6794"/><g stroke="#1f2850" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M146 92h24v22h-24z" fill="#ff5a5a"/><path d="M170 92h24v22h-24z" fill="#3f8cff"/><path d="M94 160l24-40q4-6 12-6h84q8 0 13 6l31 40z" fill="#cfeeff"/><path d="M168 116v42" fill="none"/><path d="M34 176q0-18 18-18h226q28 0 28 28v24H34z" fill="#fff"/><path d="M36 184h268v14H36z" fill="#3f8cff" stroke="none"/><path d="M34 176q0-18 18-18h226q28 0 28 28v24H34z" fill="none"/><circle cx="98" cy="212" r="25" fill="#2a3150"/><circle cx="242" cy="212" r="25" fill="#2a3150"/><circle cx="98" cy="212" r="8" fill="#fff"/><circle cx="242" cy="212" r="8" fill="#fff"/></g><path d="M128 72l-18-20M170 66V38M212 72l18-20" stroke="#ffd23e" stroke-width="10" stroke-linecap="round"/></svg><b>경찰</b><span>번개 순찰차</span></a>
