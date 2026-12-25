@@ -1,37 +1,39 @@
 // 빵집 게임의 규칙만 담은 계산부 (그림과 소리 없음, 자동 플레이로 검사할 수 있다)
 const BASES = [{ name: '동그란 빵', T: 4.6 }, { name: '도넛', T: 3.6 }, { name: '컵케이크', T: 5.8 }, { name: '크루아상', T: 6.8 }];
 const TARGETS = [.35, .6, .85];          // 크림 선: 조금, 중간, 가득
-const CREAM_RATE = .62;                  // 1초 동안 차는 크림
+const CREAM_RATE = .42;                  // 1초 동안 차는 크림
 const UPGRADES = { oven: [90, 200], plate: [120], care: [60, 120, 200], golden: [60, 120, 200] };
 const freshUp = () => ({ oven: 0, plate: 0, care: 0, golden: 0 });
 
 // gap: 손님 간격(초), wait: 기다리는 시간(초), max: 동시에 서는 손님, goal: 목표 금액
 const DAYS = [
-  { name: '첫 손님', time: 60, bases: 1, creams: 2, tops: 0, gap: 8, wait: 34, max: 2, goal: 90, hint: '반죽을 톡! 황금색일 때 꺼내요' },
-  { name: '도넛 데이', time: 70, bases: 2, creams: 2, tops: 2, gap: 7.2, wait: 34, max: 3, goal: 140, hint: '토핑 개수도 똑같이!' },
-  { name: '고양이 도둑', time: 75, bases: 3, creams: 3, tops: 2, cat: 14, gap: 6.8, wait: 34, max: 3, goal: 175, hint: '고양이가 오면 톡! 쫓아내요' },
-  { name: '삼촌 결혼식', tower: 10, speed: 1, hint: '딱 맞을 때 톡! 케이크를 쌓아요' },
-  { name: '성급한 아침', time: 80, bases: 4, creams: 3, tops: 3, cat: 18, rush: .3, gap: 6.4, wait: 34, max: 3, goal: 220, hint: '빨간 손님은 급해요!' },
-  { name: '배고픈 친구들', time: 85, bases: 4, creams: 3, tops: 3, cat: 16, rush: .15, twin: .4, gap: 7, wait: 36, max: 3, goal: 280, hint: '두 개 시키는 손님이 와요' },
-  { name: '평론가의 방문', time: 85, bases: 4, creams: 3, tops: 4, cat: 16, rush: .15, twin: .2, critic: .22, gap: 6.4, wait: 34, max: 4, goal: 310, hint: '별 안경 평론가는 완벽한 빵만!' },
-  { name: '임금님 생일', tower: 12, speed: 1.15, hint: '더 높이! 더 빨리!' },
-  { name: '점심 총출동', time: 90, bases: 4, creams: 3, tops: 4, cat: 13, rush: .25, twin: .25, critic: .15, gap: 5.6, wait: 32, max: 4, goal: 370, hint: '피버를 노려요!' },
-  { name: '빵 축제', time: 100, bases: 4, creams: 3, tops: 4, cat: 12, rush: .25, twin: .3, critic: .2, gap: 5.2, wait: 32, max: 4, goal: 440, hint: '오늘은 축제! 온 동네가 와요' }
+  { name: '첫 손님', time: 60, bases: 1, creams: 2, tops: 0, gap: 9, wait: 60, max: 2, goal: 45, hint: '반죽을 톡! 황금색일 때 꺼내요' },
+  { name: '도넛 데이', time: 70, bases: 2, creams: 2, tops: 2, gap: 8.5, wait: 60, max: 2, goal: 70, hint: '토핑 개수도 똑같이!' },
+  { name: '고양이 도둑', time: 75, bases: 3, creams: 3, tops: 2, cat: 22, gap: 8.5, wait: 60, max: 2, goal: 80, hint: '고양이가 오면 톡! 쫓아내요' },
+  { name: '삼촌 결혼식', tower: 7, speed: .8, hint: '딱 맞을 때 톡! 케이크를 쌓아요' },
+  { name: '성급한 아침', time: 80, bases: 4, creams: 3, tops: 2, cat: 24, rush: .2, gap: 8, wait: 58, max: 3, goal: 95, hint: '빨간 손님은 급해요!' },
+  { name: '배고픈 친구들', time: 85, bases: 4, creams: 3, tops: 3, cat: 24, rush: .15, twin: .3, gap: 8.5, wait: 58, max: 3, goal: 115, hint: '두 개 시키는 손님이 와요' },
+  { name: '평론가의 방문', time: 85, bases: 4, creams: 3, tops: 4, cat: 22, rush: .15, twin: .2, critic: .18, gap: 8, wait: 56, max: 3, goal: 125, hint: '별 안경 평론가는 완벽한 빵만!' },
+  { name: '임금님 생일', tower: 9, speed: .9, hint: '더 높이! 더 빨리!' },
+  { name: '점심 총출동', time: 90, bases: 4, creams: 3, tops: 4, cat: 20, rush: .2, twin: .25, critic: .15, gap: 7.2, wait: 54, max: 3, goal: 150, hint: '피버를 노려요!' },
+  { name: '빵 축제', time: 100, bases: 4, creams: 3, tops: 4, cat: 20, rush: .2, twin: .3, critic: .2, gap: 6.8, wait: 54, max: 3, goal: 175, hint: '오늘은 축제! 온 동네가 와요' }
 ];
 function dayOf(n) {
   if (n <= DAYS.length) return DAYS[n - 1];
   const k = n - DAYS.length;
-  if (k % 4 === 0) return { name: `특별 케이크 ${k / 4}`, tower: Math.min(18, 12 + k / 4), speed: Math.min(1.6, 1.15 + k * .015), hint: '기록에 도전!' };
-  return { ...DAYS[9], name: `끝없는 영업 ${k}`, gap: Math.max(4, 5.2 - k * .08), wait: Math.max(25, 32 - k * .4), goal: 440 + Math.min(130, k * 10), hint: '끝없는 영업 시작!' };
+  if (k % 4 === 0) return { name: `특별 케이크 ${k / 4}`, tower: Math.min(15, 9 + k / 4), speed: Math.min(1.3, .9 + k * .015), hint: '기록에 도전!' };
+  return { ...DAYS[9], name: `끝없는 영업 ${k}`, gap: Math.max(5, 6.8 - k * .08), wait: Math.max(36, 54 - k * .6), goal: 175 + Math.min(125, k * 6), hint: '끝없는 영업 시작!' };
 }
 
 // ── 영업 ──
-function newDay(n, up = freshUp(), rng = Math.random) {
-  return { n, cfg: dayOf(n), up, rng, t: 0, left: dayOf(n).time, money: 0, combo: 0, best: 0, fever: 0, feverT: 0, sold: 0, perfect: 0, lost: 0,
+// ease: 같은 날 진 횟수. 질 때마다 목표가 낮아진다
+function newDay(n, up = freshUp(), rng = Math.random, ease = 0) {
+  const c = dayOf(n);
+  return { n, cfg: { ...c, goal: Math.round(c.goal * (1 - Math.min(3, ease) * .15)) }, up, rng, t: 0, left: dayOf(n).time, money: 0, combo: 0, best: 0, fever: 0, feverT: 0, sold: 0, perfect: 0, lost: 0,
     ovens: Array.from({ length: 2 + up.oven }, () => null), plates: Array.from({ length: 2 + up.plate }, () => null), sel: 0, piping: null,
     seats: Array.from({ length: 4 }, () => null), nextT: .6, cat: null, catT: dayOf(n).cat || 1e9, ev: [], end: null };
 }
-const zone = s => { const w = s.up.golden * .035 + (s.feverT > 0 ? .1 : 0); return { ok: .8, lo: .93 - w, hi: 1.1 + w, dark: 1.42 + w }; };
+const zone = s => { const w = s.up.golden * .035 + (s.feverT > 0 ? .1 : 0); return { ok: .75, lo: .9 - w, hi: 1.7 + w, dark: 2.5 + w }; };
 function bakeOf(s, o) { const r = o.t / BASES[o.base].T, z = zone(s); return r < z.ok ? 'raw' : r < z.lo ? 'ok' : r <= z.hi ? 'gold' : r < z.dark ? 'dark' : 'burnt'; }
 const pick = (s, a) => a[Math.floor(s.rng() * a.length)];
 
@@ -79,14 +81,14 @@ function reselect(s) { if (!s.plates[s.sel]) { const i = s.plates.findIndex(Bool
 
 const matches = (d, o) => d.base === o.base && d.cream === o.cream && d.tops.every((v, i) => v === o.tops[i]);
 // 크림이 선에 얼마나 가까운가
-function creamQ(d, o) { if (o.cream < 0) return 1; const e = Math.abs(d.level - o.target); return e <= .065 ? 1 : e <= .14 ? .6 : .2; }
+function creamQ(d, o) { if (o.cream < 0) return 1; const e = Math.abs(d.level - o.target); return e <= .1 ? 1 : e <= .2 ? .6 : .2; }
 function serve(s, i) {
   const c = s.seats[i], d = s.plates[s.sel];
   if (!c || c.gone || !d) return false;
   creamStop(s);
   const o = c.orders[0], qb = { gold: 1, ok: .6, dark: .5 }[d.bake], qc = creamQ(d, o), q = (qb + qc) / 2;
-  if (!matches(d, o) || c.type === 'critic' && q < .75) {
-    c.left -= c.wait * .15; s.combo = 0; s.ev.push({ k: 'wrong', i, critic: matches(d, o) }); return false;
+  if (!matches(d, o) || c.type === 'critic' && q < .7) {
+    c.left -= c.wait * .05; s.combo = 0; s.ev.push({ k: 'wrong', i, critic: matches(d, o) }); return false;
   }
   const full = q === 1, m = { critic: 2.2, rush: 1.5 }[c.type] || 1;
   s.combo = full ? s.combo + 1 : q >= .75 ? s.combo : 0; s.best = Math.max(s.best, s.combo);
@@ -132,7 +134,7 @@ function step(s, dt) {
   });
   // 고양이: 접시의 빵을 노린다
   s.catT -= dt;
-  if (!s.cat && s.catT <= 0) { const t = s.plates.findIndex(Boolean); if (t >= 0) { s.cat = { p: t, t: 0, T: 2.8 }; s.catT = s.cfg.cat * (.8 + s.rng() * .5); s.ev.push({ k: 'cat' }); } }
+  if (!s.cat && s.catT <= 0) { const t = s.plates.findIndex(Boolean); if (t >= 0) { s.cat = { p: t, t: 0, T: 5 }; s.catT = s.cfg.cat * (.8 + s.rng() * .5); s.ev.push({ k: 'cat' }); } }
   if (s.cat) {
     const c = s.cat;
     if (c.run) { c.run -= dt; if (c.run <= 0) s.cat = null; }
@@ -140,16 +142,17 @@ function step(s, dt) {
   }
   if (s.left <= 0 || s.left < 9 && !s.seats.some(Boolean)) { creamStop(s); s.end = s.money >= s.cfg.goal ? 'win' : 'lose'; s.ev.push({ k: 'close' }); }
 }
-const starsOf = s => s.money < s.cfg.goal ? 0 : 1 + (s.money >= s.cfg.goal * 1.3) + (s.money >= s.cfg.goal * 1.65);
+const STAR = [1, 1.7, 2.6]; // 별을 받는 금액 (목표의 몇 배)
+const starsOf = s => s.money < s.cfg.goal ? 0 : 1 + (s.money >= s.cfg.goal * STAR[1]) + (s.money >= s.cfg.goal * STAR[2]);
 
 // ── 케이크 쌓기 ──
-function newTower(n) { const c = dayOf(n); return { n, cfg: c, layers: [{ x: 600, w: 380 }], w: 380, t: 0, x: 200, need: c.tower, speed: c.speed, perfect: 0, streak: 0, lives: 3, ev: [], end: null }; }
+function newTower(n) { const c = dayOf(n); return { n, cfg: c, layers: [{ x: 600, w: 380 }], w: 380, t: 0, x: 200, need: c.tower, speed: c.speed, perfect: 0, streak: 0, lives: 5, ev: [], end: null }; }
 function stepTower(s, dt) { if (s.end) return; s.t += dt * (s.speed + (s.layers.length - 1) * .02); s.x = 600 + Math.sin(s.t) * 370; }
 function drop(s) {
   if (s.end) return;
   const top = s.layers.at(-1), dx = s.x - top.x, over = s.w - Math.abs(dx);
   if (over < 24) { s.lives--; s.streak = 0; s.ev.push({ k: 'miss', x: s.x, w: s.w }); if (!s.lives) s.end = 'lose'; return; }
-  if (Math.abs(dx) <= 16) { s.perfect++; s.streak++; s.w = Math.min(380, s.w + (s.streak >= 2 ? 24 : 0)); s.layers.push({ x: top.x, w: s.w }); s.ev.push({ k: 'neat', x: top.x, streak: s.streak }); }
+  if (Math.abs(dx) <= 26) { s.perfect++; s.streak++; s.w = Math.min(380, s.w + (s.streak >= 2 ? 24 : 0)); s.layers.push({ x: top.x, w: s.w }); s.ev.push({ k: 'neat', x: top.x, streak: s.streak }); }
   else { s.streak = 0; s.w = over; s.layers.push({ x: top.x + dx / 2, w: over }); s.ev.push({ k: 'cut', x: s.x + Math.sign(dx) * (over / 2 + Math.abs(dx) / 2), w: Math.abs(dx) }); }
   if (s.layers.length > s.need) s.end = 'win';
 }

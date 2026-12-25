@@ -65,15 +65,13 @@ function gem(x, y, s) { at(x, y, s, () => { g.beginPath(); g.moveTo(-12, -4); g.
 function drawChase(s, t) {
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(town(s), 0, 0); g.restore();
   const c = s.me, p = posOf(c), flash = s.cfg.night && t % 3 < .7;
-  s.oils.forEach(o => { oval(o.x, o.y, 23, 17, '#2c2740', 0); oval(o.x - 6, o.y - 5, 7, 4, '#7d6fb0', 0); });
   s.gems.forEach(o => { if (o.t > 2 || Math.floor(o.t * 8) % 2) gem(o.x, o.y + Math.sin(t * 6 + o.x) * 3, 1); });
   s.blocks.forEach(b => at(b.x, b.y, 1, () => { if (b.t < 1.5 && Math.floor(b.t * 8) % 2) g.globalAlpha = .4; box(-34, -9, 68, 18, 5, '#fff', 4); g.fillStyle = '#ff6a4d'; for (const k of [-28, -8, 12]) g.fillRect(k, -7, 11, 14); for (const k of [-34, 34]) ball(k, 0, 7, '#ffd23e', 3); }, b.d % 2 ? 0 : Math.PI / 2));
   s.cars.forEach(k => { const q = posOf(k), v = k.d < 0 ? 0 : k.d % 2; car(q.x + (v ? 1 : 0) * k.aside * 26, q.y + (v ? 0 : 1) * k.aside * 26, ROT(k.d), PAINT[k.color], { roof: k.roof, s: .9 }); });
   const thief = k => { const q = posOf(k); if (k.kind === 'boss') truck(q.x, q.y, ROT(k.d), k.hp, t); else if (k.kind === 'hide') { car(q.x, q.y, ROT(k.d), PAINT[s.target.color], { roof: s.target.roof, s: .9, sack: k.run }); } else car(q.x, q.y, ROT(k.d), ['#3b3f63', '#7b3b63', '#2f6b6b'][k.look], { mask: true, sack: true }); if (k.run && gap(k, c) < 150) text('!', q.x, q.y - 26, 30, '#ffd23e', 7); };
   s.thieves.forEach(thief);
-  const spin = c.spin > 0 ? c.spin * 14 : 0;
   if (s.sirenT > 0) { ball(p.x, p.y, 44 + Math.sin(t * 20) * 5, Math.floor(t * 10) % 2 ? 'rgba(255,75,75,.35)' : 'rgba(63,140,255,.35)', 0); }
-  car(p.x, p.y, ROT(c.face) + spin, '#fff', { police: true, on: s.sirenT > 0 || t % 1 < .5, t, s: 1.12 });
+  car(p.x, p.y, ROT(c.face), '#fff', { police: true, on: s.sirenT > 0 || t % 1 < .5, t, s: 1.12 });
   if (c.want >= 0) at(p.x + DX[c.want] * 48, p.y + DY[c.want] * 48, 1, () => { g.beginPath(); g.moveTo(-7, -11); g.lineTo(9, 0); g.lineTo(-7, 11); g.closePath(); shape('#ffd23e', 4); }, ROT(c.want));
   if (s.cfg.night) {
     if (darkCv.width !== cv.width || darkCv.height !== cv.height) { darkCv.width = cv.width; darkCv.height = cv.height; }

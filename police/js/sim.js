@@ -8,20 +8,20 @@ const STAGES = [
   { name: '첫 순찰', time: 50, need: 2, same: 1, v: 138, cars: 0, cut: 6, hint: '손가락을 밀어서 운전해요' },
   { name: '막히는 길', time: 60, need: 3, same: 1, v: 158, cars: 5, cut: 6, hint: '길을 톡! 바리케이드로 막아요' },
   { name: '몽타주 수사', line: 'memory', rounds: 5, people: 12, sec: 14, move: 26, hint: '얼굴을 잘 외워요!' },
-  { name: '기름 도둑', time: 60, need: 3, same: 2, v: 165, oil: true, cars: 4, cut: 7, hint: '기름을 밟으면 미끄러져요' },
+  { name: '쌍둥이 도둑', time: 60, need: 3, same: 2, v: 165, cars: 4, cut: 7, hint: '도둑이 두 명! 가까운 쪽부터 잡아요' },
   { name: '정전된 밤', time: 65, need: 4, same: 2, v: 170, night: true, cars: 3, cut: 7, hint: '번쩍이는 곳에 도둑이 있어요' },
   { name: '변장한 도둑', time: 65, need: 3, same: 1, v: 172, hide: true, cars: 9, cut: 6, hint: '아래 그림과 똑같은 차를 찾아요' },
   { name: '대왕 트럭', time: 65, need: 1, same: 1, v: 172, boss: 4, cars: 4, cut: 6, hint: '대왕 트럭은 네 번 잡아야 해요!' },
   { name: '단서 추리', line: 'clue', rounds: 5, people: 15, sec: 24, move: 0, hint: '목격자의 말을 모두 만족하는 사람!' },
   { name: '삼총사', time: 65, need: 6, same: 3, v: 176, cars: 5, cut: 7, hint: '세 명을 한꺼번에! 연속 검거를 노려요' },
-  { name: '대도 검거', time: 75, need: 3, same: 3, v: 176, oil: true, night: true, boss: 3, cars: 4, cut: 7, hint: '도시에서 가장 유명한 도둑이 나타났다!' }
+  { name: '대도 검거', time: 75, need: 3, same: 3, v: 176, night: true, boss: 3, cars: 4, cut: 7, hint: '도시에서 가장 유명한 도둑이 나타났다!' }
 ];
 function stageOf(n) {
   if (n <= STAGES.length) return STAGES[n - 1];
   const k = n - STAGES.length, a = k % 5;
   if (a === 0) return k % 10 ? { ...STAGES[2], name: `특별 몽타주 ${k / 5}`, people: 18, sec: 12, move: 40 } : { ...STAGES[7], name: `특별 추리 ${k / 5}`, people: 18, sec: 18 };
   const v = Math.min(205, 178 + k);
-  return { time: Math.max(55, 72 - k * .5), need: 5 + Math.min(2, k >> 3), same: 3, v, cars: 5, cut: 7, oil: a === 1 || a === 4, night: a === 2, hide: a === 3, name: `끝없는 순찰 ${k}`, hint: ['', '기름 조심!', '불이 꺼졌어요!', '변장한 도둑을 찾아요', '도둑이 더 빨라졌어요!'][a], ...(a === 3 ? { same: 1, need: 4, cars: 9 } : {}) };
+  return { time: Math.max(55, 72 - k * .5), need: 5 + Math.min(2, k >> 3), same: 3, v, cars: 5, cut: 7, night: a === 2, hide: a === 3, name: `끝없는 순찰 ${k}`, hint: ['', '오늘도 출동!', '불이 꺼졌어요!', '변장한 도둑을 찾아요', '도둑이 더 빨라졌어요!'][a], ...(a === 3 ? { same: 1, need: 4, cars: 9 } : {}) };
 }
 function seeded(a) { return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
@@ -57,7 +57,7 @@ const blockAt = (s, n, d) => s.blocks.find(b => b.a === n && b.d === d || b.b ==
 
 function newChase(n, up = freshUp(), rng = Math.random) {
   const cfg = stageOf(n), city = makeCity(n, cfg.cut);
-  const s = { n, cfg, city, up, rng, t: 0, left: cfg.time, me: { n: 24, d: -1, p: 0, face: 3, want: -1, spin: 0 }, thieves: [], cars: [], blocks: [], oils: [], gems: [],
+  const s = { n, cfg, city, up, rng, t: 0, left: cfg.time, me: { n: 24, d: -1, p: 0, face: 3, want: -1 }, thieves: [], cars: [], blocks: [], gems: [],
     stock: 2 + up.block, stockT: 0, siren: 50, sirenT: 0, made: 0, caught: 0, gem: 0, combo: 0, comboT: 0, best: 0, spawnT: 0, ev: [], end: null };
   const looks = [0, 1, 2, 3, 4, 5].flatMap(c => [0, 1, 2].map(r => ({ color: c, roof: r })));
   s.target = looks[Math.floor(rng() * looks.length)];
@@ -68,12 +68,12 @@ function newChase(n, up = freshUp(), rng = Math.random) {
 }
 function spawn(s) {
   const far = s.city.adj.map((_, i) => i).filter(i => toNode(s, s.me, i) > 430 && !s.thieves.some(t => t.n === i)), boss = s.cfg.boss && s.made === s.cfg.need - 1;
-  s.thieves.push({ n: far[Math.floor(s.rng() * far.length)], d: -1, p: 0, v: s.cfg.v * (boss ? .95 : .95 + s.rng() * .1), kind: boss ? 'boss' : s.cfg.oil && s.made % 2 === 0 ? 'oil' : s.cfg.hide ? 'hide' : 'normal', hp: boss ? s.cfg.boss : 1, safe: 0, boost: 0, look: s.made % 3, dropT: 2 + s.rng() * 2, oilT: 2.5, thinkT: 0, run: !s.cfg.hide });
+  s.thieves.push({ n: far[Math.floor(s.rng() * far.length)], d: -1, p: 0, v: s.cfg.v * (boss ? .95 : .95 + s.rng() * .1), kind: boss ? 'boss' : s.cfg.hide ? 'hide' : 'normal', hp: boss ? s.cfg.boss : 1, safe: 0, boost: 0, look: s.made % 3, dropT: 2 + s.rng() * 2, thinkT: 0, run: !s.cfg.hide });
   s.made++;
 }
 function steer(s, d) {
   const c = s.me; c.want = d;
-  if (c.d >= 0 && d === back(c.d) && c.spin <= 0) { turnBack(s, c); s.ev.push({ k: 'turn' }); }
+  if (c.d >= 0 && d === back(c.d)) { turnBack(s, c); s.ev.push({ k: 'turn' }); }
 }
 function siren(s) { if (s.siren < 100 || s.sirenT > 0) { s.ev.push({ k: 'no' }); return false; } s.siren = 0; s.sirenT = 3.4 + s.up.siren * .7; s.ev.push({ k: 'siren' }); return true; }
 // 누른 곳에서 가장 가까운 길을 막는다
@@ -110,24 +110,19 @@ function step(s, dt) {
   const max = 2 + s.up.block; if (s.stock < max) { s.stockT += dt; if (s.stockT > 6) { s.stockT = 0; s.stock++; s.ev.push({ k: 'stock' }); } }
   if (s.comboT > 0) { s.comboT -= dt; if (s.comboT <= 0) s.combo = 0; }
   s.blocks.forEach(b => b.t -= dt); s.blocks = s.blocks.filter(b => b.t > 0);
-  s.oils.forEach(o => o.t -= dt); s.oils = s.oils.filter(o => o.t > 0);
   s.gems.forEach(o => o.t -= dt); s.gems = s.gems.filter(o => o.t > 0);
   // 일반 차: 사이렌을 켜면 길가로 비킨다
   let slow = false;
   s.cars.forEach(k => { const near = gap(k, c) < 38; k.aside += ((s.sirenT > 0 && gap(k, c) < 170 ? 1 : 0) - k.aside) * Math.min(1, dt * 8); go(s, k, k.v * (1 - k.aside) * dt, n => wander(s, k, n)); if (near && s.sirenT <= 0) slow = true; });
   if (slow && !s.slow) s.ev.push({ k: 'honk' }); s.slow = slow;
   // 순찰차
-  if (c.spin > 0) c.spin -= dt;
-  else {
-    go(s, c, SPEED * (1 + s.up.engine * .06) * (s.sirenT > 0 ? 1.5 : 1) * (slow ? .5 : 1) * dt, n => {
-      const a = s.city.adj[n]; if (c.want >= 0 && a[c.want] >= 0) return c.want;
-      const f = c.from ?? -1; if (f < 0) return -1; if (a[f] >= 0) return f;
-      const o = a.map((m, d) => m >= 0 && d !== back(f) ? d : -1).filter(d => d >= 0); return o.length === 1 ? o[0] : -1; // 굽은 길은 저절로 따라간다
-    });
-    if (c.d >= 0) c.face = c.d;
-  }
+  go(s, c, SPEED * (1 + s.up.engine * .06) * (s.sirenT > 0 ? 1.5 : 1) * (slow ? .5 : 1) * dt, n => {
+    const a = s.city.adj[n]; if (c.want >= 0 && a[c.want] >= 0) return c.want;
+    const f = c.from ?? -1; if (f < 0) return -1; if (a[f] >= 0) return f;
+    const o = a.map((m, d) => m >= 0 && d !== back(f) ? d : -1).filter(d => d >= 0); return o.length === 1 ? o[0] : -1; // 굽은 길은 저절로 따라간다
+  });
+  if (c.d >= 0) c.face = c.d;
   const p = posOf(c), hit = o => Math.hypot(o.x - p.x, o.y - p.y) < 32;
-  s.oils = s.oils.filter(o => { if (!hit(o) || o.t > 7.3) return true; if (s.sirenT <= 0) { c.spin = .9; s.ev.push({ k: 'spin' }); } return false; });
   s.gems = s.gems.filter(o => { if (!hit(o)) return true; s.gem++; s.siren = Math.min(100, s.siren + (s.sirenT > 0 ? 0 : 9)); s.ev.push({ k: 'gem', x: o.x, y: o.y }); return false; });
   // 도둑
   for (const t of s.thieves) {
@@ -140,8 +135,8 @@ function step(s, dt) {
     const v = !t.run ? 75 : t.v * (t.boost > 0 ? 1.55 : 1), wall = t.d >= 0 && blockAt(s, t.n, t.d), stop = wall && t.p < lenOf(t.d) / 2 && t.p + v * dt >= lenOf(t.d) / 2 - 24;
     if (!stop) go(s, t, v * dt, n => t.run ? flee(s, t, n) : wander(s, t, n));
     const q = posOf(t);
-    if (t.run) { t.dropT -= dt; if (t.dropT <= 0) { t.dropT = 1.9; s.gems.push({ ...q, t: 9 }); } if (t.kind !== 'normal' && t.kind !== 'hide' && s.cfg.oil) { t.oilT -= dt; if (t.oilT <= 0) { t.oilT = 3.6; s.oils.push({ ...q, t: 8 }); s.ev.push({ k: 'oil' }); } } }
-    if (t.safe <= 0 && c.spin <= 0 && Math.hypot(q.x - p.x, q.y - p.y) < 36) {
+    if (t.run) { t.dropT -= dt; if (t.dropT <= 0) { t.dropT = 1.9; s.gems.push({ ...q, t: 9 }); } }
+    if (t.safe <= 0 && Math.hypot(q.x - p.x, q.y - p.y) < 36) {
       if (--t.hp > 0) { t.safe = 1.6; t.boost = 1.6; s.ev.push({ k: 'bump', ...q, hp: t.hp }); for (let i = 0; i < 2; i++) s.gem++; }
       else { t.out = true; s.caught++; s.combo++; s.comboT = 7; s.best = Math.max(s.best, s.combo); s.siren = Math.min(100, s.siren + 25); s.ev.push({ k: 'catch', ...q, combo: s.combo, kind: t.kind }); s.spawnT = .8; }
     }

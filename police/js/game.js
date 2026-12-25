@@ -62,7 +62,7 @@ const PARTY = ['#ffd23e', '#ff7eb0', '#5fb7f0', '#6fcf8e'];
 const REACT = {
   turn: () => tone(260, .08, .07, 'triangle', 0, 180), no: () => tone(170, .09, .1, 'square'), ready: () => song([880, 1175], 'triangle', .1), stock: () => tone(660, .06, .06),
   siren: () => { puff(.3, 1800, .2); shake = 6; }, honk: () => { tone(392, .12, .07, 'square'); const p = posOf(chase.me); pop('빵빵!', p.x, p.y - 44, 24); }, block: e => { puff(.12, 900, .3); tone(200, .1, .14); burst(e.x, e.y, 8, ['#fff', '#ff6a4d'], 180); },
-  gem: e => { tone(1319, .06, .08, 'square'); tone(1760, .1, .08, 'square', .05); burst(e.x, e.y, 5, ['#6ff0e0', '#fff'], 150); }, oil: () => {}, spin: () => { tone(700, .5, .12, 'sawtooth', 0, 180); const p = posOf(chase.me); pop('미끌!', p.x, p.y - 46, 38, '#ff8a7a'); shake = 8; },
+  gem: e => { tone(1319, .06, .08, 'square'); tone(1760, .1, .08, 'square', .05); burst(e.x, e.y, 5, ['#6ff0e0', '#fff'], 150); },
   found: e => { tone(988, .1, .12, 'square'); tone(1319, .15, .12, 'square', .1); pop('들켰다!', e.x, e.y - 44, 38, '#ffd23e'); },
   bump: e => { puff(.25, 700, .35); shake = 14; pop(`앞으로 ${e.hp}번!`, e.x, e.y - 50, 40, '#ffd23e'); burst(e.x, e.y, 16, ['#ffd23e', '#fff', '#a57cf0'], 320); buzz(40); },
   catch: e => { song([523, 659, 784, 1047].map(f => f * 2 ** (Math.min(6, e.combo - 1) / 6)), 'square', .1, .06); shake = 12; pop(e.combo > 1 ? `검거! ${e.combo}연속` : '검거!', Math.max(150, Math.min(1050, e.x)), Math.max(130, e.y - 46), 56, '#ffd23e'); burst(e.x, e.y, 26, PARTY, 420); buzz(60); },

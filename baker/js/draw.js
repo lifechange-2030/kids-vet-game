@@ -52,6 +52,7 @@ function pastry(x, y, s, base, r, d) {
 }
 function gauge(x, y, h, level, cream, marks, w = 20) { // 크림 눈금
   box(x - w / 2, y, w, h, 8, '#fff', 4);
+  for (const [v, on] of marks) if (on) { g.fillStyle = '#a9ecc4'; const top = Math.min(1, v + .1); g.fillRect(x - w / 2 + 3, y + h - 3 - top * (h - 6), w - 6, (top - v + .1) * (h - 6)); } // 초록 칸 안에서 떼면 완벽
   if (level > 0) { const q = Math.min(1, level) * (h - 6); g.fillStyle = CREAMS[cream]; g.fillRect(x - w / 2 + 3, y + h - 3 - q, w - 6, q); }
   for (const [v, on] of marks) { g.beginPath(); g.moveTo(x - w / 2 - (on ? 9 : 2), y + h - 3 - v * (h - 6)); g.lineTo(x + w / 2 + (on ? 9 : 2), y + h - 3 - v * (h - 6)); g.lineWidth = on ? 6 : 3; g.strokeStyle = on ? '#e8433a' : '#cfa9b2'; g.stroke(); }
 }
@@ -128,7 +129,7 @@ function drawShop(s, t) {
     const q = OVEN[i], b = o && bakeOf(s, o), sh = b === 'dark' ? Math.sin(t * 45) * 2 : 0;
     g.save(); g.translate(sh, 0); box(q.x - 76, q.y - 98, 152, 196, 18, b === 'gold' ? '#ffc531' : '#e07a8c'); box(q.x - 60, q.y - 80, 120, 112, 12, o ? '#5a2a26' : '#7b5560');
     if (o) { g.fillStyle = `rgba(255,150,50,${.35 + Math.sin(t * 8 + i) * .1})`; g.fillRect(q.x - 57, q.y - 4, 114, 33); pastry(q.x, q.y - 22, .92, o.base, o.t / BASES[o.base].T); }
-    const L = q.x - 62, W = 124, y = q.y + 50, X = r => L + W * Math.min(1, r / 1.6);
+    const L = q.x - 62, W = 124, y = q.y + 50, X = r => L + W * Math.min(1, r / 2.8);
     box(L, y, W, 26, 9, '#fff', 4); g.fillStyle = '#f6dfa8'; g.fillRect(X(z.ok), y + 3, X(z.lo) - X(z.ok), 20); g.fillStyle = '#ffb400'; g.fillRect(X(z.lo), y + 3, X(z.hi) - X(z.lo), 20); g.fillStyle = '#a8693e'; g.fillRect(X(z.hi), y + 3, X(z.dark) - X(z.hi), 20); g.fillStyle = '#3a2a28'; g.fillRect(X(z.dark), y + 3, L + W - 3 - X(z.dark), 20);
     if (o) { const x = X(o.t / BASES[o.base].T); g.beginPath(); g.moveTo(x, y + 28); g.lineTo(x - 11, y + 44); g.lineTo(x + 11, y + 44); g.closePath(); shape('#e8433a', 4); g.fillStyle = INK; g.fillRect(x - 2, y, 4, 28); }
     if (b === 'gold') { const k = 1 + Math.sin(t * 14) * .08; at(q.x, q.y - 104, k, () => text('지금!', 0, 6, 34, '#fff', 9)); }
@@ -139,8 +140,8 @@ function drawShop(s, t) {
   // 위쪽 표시
   g.fillStyle = INK; g.fillRect(0, 0, 1200, 60);
   const L = Math.max(0, Math.ceil(s.left)); ball(36, 30, 21, L < 11 ? '#ff8a7a' : '#fff', 0); at(36, 30, 1, () => { g.beginPath(); g.moveTo(0, -11); g.lineTo(0, 0); g.lineTo(8, 5); shape(null, 4); }); text(`${L}초`, 68, 41, 32, L < 11 ? '#ff8a7a' : '#fff', 0, 'left');
-  const goal = s.cfg.goal, max = goal * 1.75, M = v => 190 + 440 * Math.min(1, v / max); box(190, 16, 440, 28, 14, '#fff', 0); g.fillStyle = s.money >= goal ? '#46bd86' : '#ffb400'; if (s.money) { g.beginPath(); g.roundRect(190, 16, Math.max(24, M(s.money) - 190), 28, 14); g.fill(); }
-  [1, 1.3, 1.65].forEach(k => text('★', M(goal * k), 42, 34, s.money >= goal * k ? '#ffd23e' : '#dcb9c2', 6)); text(`${s.money}`, 214, 39, 24, INK, 0, 'left');
+  const goal = s.cfg.goal, max = goal * 2.75, M = v => 190 + 440 * Math.min(1, v / max); box(190, 16, 440, 28, 14, '#fff', 0); g.fillStyle = s.money >= goal ? '#46bd86' : '#ffb400'; if (s.money) { g.beginPath(); g.roundRect(190, 16, Math.max(24, M(s.money) - 190), 28, 14); g.fill(); }
+  STAR.forEach(k => text('★', M(goal * k), 42, 34, s.money >= goal * k ? '#ffd23e' : '#dcb9c2', 6)); text(`${s.money}`, 214, 39, 24, INK, 0, 'left');
   text(hot ? '피버! 값 2배' : '피버', hot ? 770 : 690, 40, 26, hot ? '#ffd23e' : '#fff', 0); if (!hot) { box(730, 18, 180, 24, 12, '#7d4a5b', 0); if (s.fever) { g.fillStyle = '#ff7eb0'; g.beginPath(); g.roundRect(730, 18, Math.max(22, 180 * s.fever / 100), 24, 12); g.fill(); } } else { g.fillStyle = '#ffd23e'; g.fillRect(860, 22, 180 * s.feverT / 9, 16); }
   if (s.combo > 1 && !hot) text(`완벽 ${s.combo}연속`, 1020, 41, 28, '#ffd23e', 0);
 }
