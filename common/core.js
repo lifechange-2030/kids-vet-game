@@ -7,13 +7,13 @@ function pick(r, a) { return a[Math.floor(r() * a.length)]; }
 function shuffle(r, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function slow(t, free, span) { return Math.max(0, t - free) / span; } // free초까지는 감점 없음
 
-// D: { UPGRADES, ROUNDS, DAYS, PLAYS, more(끝없는 판 이름), moreTime }
+// D: { UPGRADES, ROUNDS, DAYS, PLAYS, more(끝없는 판 이름), moreTime, endless(끝없는 판의 의뢰를 직접 고를 때) }
 function makeCore(D) {
   const { DAYS, PLAYS, ROUNDS, UPGRADES } = D, freshUp = () => Object.fromEntries(Object.keys(UPGRADES).map(k => [k, 0]));
   function dayOf(n) {
     if (n <= DAYS.length) return DAYS[n - 1];
     const k = n - DAYS.length, ids = Object.keys(ROUNDS), ps = Object.keys(PLAYS);
-    return { ...DAYS[DAYS.length - 1], name: `${D.more} ${k}`, time: D.moreTime, need: 5, v: Math.min(2.3, DAYS[DAYS.length - 1].v + k * .03), list: [0, 1, 2].map(i => [ids[(k + i * 3) % ids.length], ps[(k + i * 2) % ps.length], ps[(k + i * 2 + 1) % ps.length]]), hint: '오늘도 신나게!' };
+    return { ...DAYS[DAYS.length - 1], name: `${D.more} ${k}`, time: D.moreTime, need: 5, v: Math.min(2.3, DAYS[DAYS.length - 1].v + k * .03), list: D.endless ? D.endless(k) : [0, 1, 2].map(i => [ids[(k + i * 3) % ids.length], ps[(k + i * 2) % ps.length], ps[(k + i * 2 + 1) % ps.length]]), hint: '오늘도 신나게!' };
   }
   function newDay(n, up = freshUp(), rng = Math.random, ease = 0) { // ease: 같은 날 진 횟수. 질 때마다 쉬워진다
     const c = dayOf(n), e = Math.min(3, ease), s = { n, up, rng, cfg: { ...c, need: Math.max(c.list.length + 1, c.need - e), time: Math.round(c.time * (1 + e * .15)), v: c.v * (1 - e * .08) }, t: 0, hearts: 0, served: 0, money: 0, hold: null, ev: [], end: null, met: [] };
