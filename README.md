@@ -3,6 +3,9 @@
 태블릿으로 하는 어린이 직업체험 게임 모음입니다. 광고, 결제, 회원가입이 없고 기록은 기기 안에만 저장됩니다.
 
 - 메인 화면: https://lifechange-2030.github.io/kids-vet-game/
+- 파일럿: https://lifechange-2030.github.io/kids-vet-game/pilot/
+- 간호사: https://lifechange-2030.github.io/kids-vet-game/nurse/
+- 군인: https://lifechange-2030.github.io/kids-vet-game/soldier/
 - 발레리나: https://lifechange-2030.github.io/kids-vet-game/ballet/
 - 요리사: https://lifechange-2030.github.io/kids-vet-game/chef/
 - 만화가: https://lifechange-2030.github.io/kids-vet-game/cartoon/
