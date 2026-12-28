@@ -61,7 +61,7 @@ function drawBits(dt) {
 }
 const PARTY = ['#ffd43b', '#ff6fa8', '#45b4f2', '#3fcf9a'];
 const REACT = {
-  tool: () => tone(620, .05, .08), notyet: () => { song([300, 240], 'square', .1, .1); pop('조금만 더요!', CX, 150, 46, '#ffd43b'); },
+  tool: e => { tone(620, .05, .08); if (e.tool === 'fine' && often('fine', 25)) pop('가위 끝은 손가락 위에 있어요', CX, 150, 34, '#ffd43b'); }, notyet: () => { song([300, 240], 'square', .1, .1); pop('조금만 더요!', CX, 150, 46, '#ffd43b'); },
   snip: e => { if (often('snip', .055)) { puff(.05, 5200, .3); tone(1500, .03, .05, 'square'); } if (bits.length < 90) bits.push({ lock: Math.min(110, Math.max(16, e.len)), c: DYE[e.c], x: e.x + CX, y: e.y + CY + e.len / 2, vx: (Math.random() - .5) * 90, vy: 20, spin: (Math.random() - .5) * 5, r: 1, t: 0, life: 1, gv: 900 }); },
   dye: e => { if (often('dye', .09)) { tone(330 + Math.random() * 120, .07, .05, 'triangle', 0, 260); burst(e.x + CX, e.y + CY, 2, [DYE[e.c]], 130); } },
   curled: e => { if (often('curled', .12)) { tone(1047, .08, .08); tone(1397, .1, .07, 'triangle', .06); burst(e.x + CX, e.y + CY, 4, ['#fff', '#ffd43b'], 150); } },
@@ -110,7 +110,7 @@ function finish() {
   song(win ? [523, 659, 784, 1047, 784, 1047] : [392, 330, 262], win ? 'square' : 'triangle', .12, .13);
   const info = `<div class="pill">하트 ${s.hearts} / ${s.cfg.need}</div><div class="pill">손님 ${s.served}명</div>`;
   const v = popup(win ? `${starHtml(n)}<h2>손님들이 활짝 웃어요!</h2><div class="row"><div class="pill"><i></i>+${earn}</div>${info}</div><p class="fact">${FACTS[(day - 1) % FACTS.length]}</p><div class="row"><button class="btn go big" id="nx">다음 날</button><button class="btn" id="re">한 번 더</button><button class="btn" id="mn">미용실로</button></div>`
-    : `<h2>하트가 조금 모자라요</h2><div class="row"><div class="pill"><i></i>+${earn}</div>${info}</div><p>${s.served < s.cfg.n ? '크게 쓱쓱 움직이면 빨라요. 하트 두 개면 바로 완성해도 좋아요.' : '완성하기 전에 사진과 한 번 더 비교해 보세요.'}</p><div class="row"><button class="btn go big" id="re">다시 도전</button><button class="btn" id="mn">도구 바꾸기</button></div>`);
+    : `<h2>하트가 조금 모자라요</h2><div class="row"><div class="pill"><i></i>+${earn}</div>${info}</div><p>${s.served < s.cfg.n ? '가위로 크게 자르고, 세밀 가위로 다듬으면 빨라요. 하트 두 개면 바로 완성해도 좋아요.' : '완성하기 전에 사진과 한 번 더 비교해 보세요.'}</p><div class="row"><button class="btn go big" id="re">다시 도전</button><button class="btn" id="mn">도구 바꾸기</button></div>`);
   if (win) v.querySelector('#nx').onclick = () => start(day + 1);
   v.querySelector('#re').onclick = () => start(day); v.querySelector('#mn').onclick = menu;
 }

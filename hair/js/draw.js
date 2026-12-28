@@ -65,11 +65,12 @@ function guideLines(s) {
 }
 function toolIcon(k, c) {
   if (k === 'cut') { for (const d of [-1, 1]) { g.save(); g.rotate(d * .32); box(-5, -44, 10, 52, 5, '#dfe6f2', 4); g.restore(); } for (const d of [-1, 1]) { ball(d * 14, 22, 12, '#ff6fa8', 5); ball(d * 14, 22, 5, '#fff', 0); } ball(0, 0, 4, INK, 0); }
+  if (k === 'fine') { for (const d of [-1, 1]) { g.save(); g.rotate(d * .13); g.beginPath(); g.moveTo(-5, 6); g.lineTo(0, -46); g.lineTo(5, 6); g.closePath(); shape('#eef3fb', 3.5); g.restore(); } for (const d of [-1, 1]) { ball(d * 11, 24, 10, '#36c5b0', 4.5); ball(d * 11, 24, 4, '#fff', 0); } ball(0, 2, 3, INK, 0); }
   if (k === 'grow') { box(-19, -18, 38, 50, 9, '#7fe0a8'); box(-9, -36, 18, 18, 4, '#fff'); g.beginPath(); g.moveTo(0, 24); g.lineTo(0, 0); g.moveTo(-9, 9); g.lineTo(0, -2); g.lineTo(9, 9); g.lineWidth = 6; g.strokeStyle = '#fff'; g.stroke(); }
   if (k === 'curl') { g.save(); g.rotate(.7); box(-7, -48, 14, 58, 7, '#ff9a5a'); box(-10, 8, 20, 38, 8, '#5b4a78'); g.restore(); }
   if (k === 'dye') { g.save(); g.rotate(.5); box(-6, -4, 12, 52, 6, '#f2c078'); box(-15, -14, 30, 14, 4, '#cfd5e4'); g.beginPath(); g.moveTo(-14, -14); g.quadraticCurveTo(-18, -36, 0, -46); g.quadraticCurveTo(18, -36, 14, -14); g.closePath(); shape(DYE[c]); g.restore(); }
 }
-const TOOLS = [{ k: 'cut', x: 978, y: 136, n: '가위' }, { k: 'grow', x: 1112, y: 136, n: '발모제' }, { k: 'curl', x: 1045, y: 264, n: '고데기' }];
+const TOOLS = [{ k: 'cut', x: 978, y: 136, n: '가위' }, { k: 'grow', x: 1112, y: 136, n: '발모제' }, { k: 'curl', x: 1112, y: 264, n: '고데기' }, { k: 'fine', x: 978, y: 264, n: '세밀 가위' }];
 const POTS = [0, 1, 2, 3, 4].map(i => ({ i, x: (i < 3 ? 955 : 1000) + (i < 3 ? i : i - 3) * 90, y: i < 3 ? 388 : 474 })), PINS = [0, 1, 2].map(i => ({ i, x: 955 + i * 90, y: 594 }));
 const FREEB = [{ k: 'snap', x: 159, y: 480, n: '찰칵!' }, { k: 'next', x: 159, y: 590, n: '새 손님' }];
 function heart(x, y, s, c) { at(x, y, s, () => { g.beginPath(); g.moveTo(0, 14); g.bezierCurveTo(-28, -6, -12, -22, 0, -8); g.bezierCurveTo(12, -22, 28, -6, 0, 14); shape(c, 3.5); }); }
@@ -79,7 +80,7 @@ function room(t) {
 function salon(s, t, album) {
   room(t); box(322, 74, 556, 760, 60, '#fff', 7); box(342, 94, 516, 760, 46, '#d3f1fb', 5); g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.moveTo(380, 750); g.lineTo(700, 94); g.lineTo(770, 94); g.lineTo(450, 750); g.fill();
   const v = s.score ? s.score.total : 80, bye = s.phase === 'bye', mood = bye ? 3 : v < 45 ? 0 : v < 70 ? 1 : v < 92 ? 2 : 3, hop = bye ? Math.abs(Math.sin(t * 9)) * -16 : 0, sleepy = s.cfg.move === 'nod' && s.phase === 'work' && s.gt % 4.4 > 2.6;
-  g.save(); g.beginPath(); g.rect(325, 60, 550, 700); g.clip(); at(CX + s.off.x, CY + s.off.y + hop, 1, () => { bust(s, s.hair, mood, t, sleepy); if (s.wish && !bye && (s.cfg.guide === 2 || s.cfg.guide === 1 && s.gt < 6)) guideLines(s); if (s.tool === 'acc' && !bye) ACC_AT.forEach(a => { g.setLineDash([7, 8]); ball(a.x, a.y, 30 + Math.sin(t * 6) * 3, 'rgba(255,255,255,.45)', 4); g.setLineDash([]); }); }); g.restore();
+  g.save(); g.beginPath(); g.rect(325, 60, 550, 700); g.clip(); at(CX + s.off.x, CY + s.off.y + hop, 1, () => { bust(s, s.hair, mood, t, sleepy); if (s.wish && !bye && (s.cfg.guide === 2 || s.cfg.guide === 1 && (s.gt < 6 || s.tool === 'fine'))) guideLines(s); if (s.tool === 'acc' && !bye) ACC_AT.forEach(a => { g.setLineDash([7, 8]); ball(a.x, a.y, 30 + Math.sin(t * 6) * 3, 'rgba(255,255,255,.45)', 4); g.setLineDash([]); }); }); g.restore();
   if (sleepy) text('Zzz', CX + 175, 140 + Math.sin(t * 4) * 8, 44, '#fff', 10);
   // 왼쪽: 손님이 가져온 사진
   if (s.wish) {
@@ -91,11 +92,12 @@ function salon(s, t, album) {
     FREEB.forEach(b => { box(18, b.y - 40, 282, 82, 26, b.k === 'snap' ? '#7fe0cf' : '#ffc531', 6); text(b.n, b.x, b.y + 15, 40, INK, 0); });
   }
   // 오른쪽: 도구
-  TOOLS.forEach(q => { if (!canUse(s, q.k)) return; const on = s.tool === q.k; box(q.x - 60, q.y - 56, 120, 116, 24, on ? '#ffe37a' : '#fff', on ? 8 : 5); at(q.x, q.y - 12, .92, () => toolIcon(q.k)); text(q.n, q.x, q.y + 50, 23, INK, 0); if (q.k === 'grow') { box(q.x - 46, q.y - 70, 92, 16, 8, '#fff', 4); if (s.tonic > .08) { g.fillStyle = '#46bd86'; g.beginPath(); g.roundRect(q.x - 43, q.y - 67, 86 * s.tonic, 10, 5); g.fill(); } } });
+  TOOLS.forEach(q => { if (!canUse(s, q.k)) return; const on = s.tool === q.k; box(q.x - 60, q.y - 56, 120, 116, 24, on ? '#ffe37a' : '#fff', on ? 8 : 5); at(q.x, q.y - (q.k === 'fine' ? 7 : 12), q.k === 'fine' ? .8 : .92, () => toolIcon(q.k)); text(q.n, q.x, q.y + 50, 23, INK, 0); if (q.k === 'grow') { box(q.x - 46, q.y - 70, 92, 16, 8, '#fff', 4); if (s.tonic > .08) { g.fillStyle = '#46bd86'; g.beginPath(); g.roundRect(q.x - 43, q.y - 67, 86 * s.tonic, 10, 5); g.fill(); } } });
   if (s.cfg.dye) { box(900, 336, 290, 190, 24, '#fff', 5); POTS.forEach(q => { const on = s.tool === 'dye' && s.color === q.i; if (on) ball(q.x, q.y, 43, '#ffe37a', 5); ball(q.x, q.y, 34, DYE[q.i], 5); g.beginPath(); g.arc(q.x, q.y, 22, 3.6, 4.6); g.lineWidth = 6; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke(); }); }
   if (s.cfg.acc) { box(900, 540, 290, 108, 24, '#fff', 5); PINS.forEach(q => { if (s.tool === 'acc' && s.accKind === q.i) ball(q.x, q.y, 43, '#ffe37a', 5); accessory({ k: q.i }, q); }); }
   // 손에 든 도구
-  if (s.hold) { const h = s.hold; at(h.x + CX + (s.tool === 'cut' ? 0 : 14), h.y + CY + (s.tool === 'cut' ? 0 : 8), 1.15, () => { if (s.tool === 'cut') { g.rotate(1.57); g.translate(0, 34); } else if (s.tool === 'dye') g.translate(20, 38); else g.translate(0, 20); toolIcon(s.tool, s.color); }); }
+  if (s.hold && s.tool === 'fine') { at(s.hold.x + CX, s.hold.y + CY + 46, 1, () => toolIcon('fine')); ball(s.hold.x + CX, s.hold.y + CY, 4, '#ff3d6e', 2); }
+  else if (s.hold) { const h = s.hold; at(h.x + CX + (s.tool === 'cut' ? 0 : 14), h.y + CY + (s.tool === 'cut' ? 0 : 8), 1.15, () => { if (s.tool === 'cut') { g.rotate(1.57); g.translate(0, 34); } else if (s.tool === 'dye') g.translate(20, 38); else g.translate(0, 20); toolIcon(s.tool, s.color); }); }
   g.fillStyle = INK; g.fillRect(-20, -20, 1240, 80); text(s.cfg.name, 600, 41, 30, '#fff', 0);
   if (!s.free) { const L = Math.max(0, Math.ceil(s.left)), c = L < 11 ? '#ff8a9a' : '#fff'; ball(36, 30, 21, c, 0); at(36, 30, 1, () => { g.beginPath(); g.moveTo(0, -11); g.lineTo(0, 0); g.lineTo(8, 5); shape(null, 4); }); text(`${L}초`, 68, 41, 32, c, 0, 'left'); text(`손님 ${Math.min(s.cfg.n, s.served + (bye ? 0 : 1))}/${s.cfg.n}`, 190, 40, 25, '#fff', 0, 'left');
     for (let i = 0; i < s.cfg.n * 3; i++) heart(806 + i * 33 + (i >= s.cfg.need ? 14 : 0), 31, .92, i < s.hearts ? '#ff4f6d' : i < s.cfg.need ? '#8a6fb0' : '#5b4379'); }

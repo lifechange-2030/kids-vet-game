@@ -1,13 +1,13 @@
 // 미용실 게임의 규칙만 담은 계산부 (그림과 소리 없음, 자동 플레이로 검사할 수 있다)
 // 좌표는 머리 가운데가 (0,0). 앞머리는 얼굴 위, 뒷머리는 그 밖에서만 만져진다
-const CHIN = 142, FACE = 104, LONG = 350, SEG = 22, PASS = 70;
+const CHIN = 142, FACE = 104, LONG = 350, SEG = 22, PASS = 70, LIFT = 64; // LIFT: 세밀 가위 끝이 손가락보다 위에 있는 높이 (손가락이 머리를 가리지 않게)
 const UPGRADES = { snap: [60, 120, 200], brush: [60, 120, 200], iron: [60, 120, 200] };
 const freshUp = () => ({ snap: 0, brush: 0, iron: 0 });
 const rootY = x => -Math.sqrt(Math.max(0, 168 * 168 - x * x)) * .93;
 // n: 손님 수, need: 필요한 하트, guide: 2 늘 보임, 1 처음에만, 0 사진만
 const DAYS = [
   { name: '앞머리 싹둑', time: 60, n: 2, need: 3, cut: 1, guide: 2, hint: '점선을 따라 쓱! 잘라요' },
-  { name: '둥글게 둥글게', time: 70, n: 3, need: 5, cut: 2, guide: 2, hint: '너무 잘랐으면 발모제를 써요' },
+  { name: '둥글게 둥글게', time: 70, n: 3, need: 5, cut: 2, guide: 2, hint: '모양이 어려우면 세밀 가위로 다듬어요' },
   { name: '알록달록 염색', time: 85, n: 3, need: 5, cut: 1, dye: 1, guide: 2, hint: '색을 고르고 문질러요' },
   { name: '꾸벅꾸벅 손님', time: 85, n: 3, need: 5, cut: 2, dye: 1, guide: 1, move: 'nod', hint: '손님이 졸아요! 고개를 조심해요' },
   { name: '뽀글뽀글 파마', time: 95, n: 3, need: 6, cut: 1, curl: 1, guide: 2, hint: '고데기를 대고 있으면 말려요. 오래 대면 타요!' },
@@ -54,7 +54,7 @@ function wishHair(w, base) { // 사진에 그릴 완성된 머리
 }
 
 function newDay(n, up = freshUp(), rng = Math.random) {
-  const cfg = dayOf(n), s = { n, cfg, up, rng, t: 0, left: cfg.time, served: 0, hearts: 0, money: 0, tool: 'cut', color: 0, accKind: 0, tonic: 1, hold: null, off: { x: 0, y: 0 }, ev: [], end: null, free: false };
+  const cfg = dayOf(n), s = { n, cfg, up, rng, t: 0, left: cfg.time, served: 0, hearts: 0, money: 0, tool: 'cut', color: 0, accKind: 0, tonic: 1, hold: null, calm: 0, off: { x: 0, y: 0 }, ev: [], end: null, free: false };
   newGuest(s); return s;
 }
 function newFree(rng = Math.random) { const s = newDay(1, freshUp(), rng); s.free = true; s.cfg = { name: '자유 미용실', cut: 1, dye: 1, curl: 1, acc: true, guide: 0 }; newGuest(s); return s; }
@@ -98,11 +98,12 @@ function offOf(s) {
 
 // ── 도구 ──
 const ACC_AT = [{ x: -118, y: -92 }, { x: 0, y: -160 }, { x: 118, y: -92 }];
-const canUse = (s, k) => k === 'cut' || k === 'grow' || !!s.cfg[k];
-function setTool(s, k, arg) { if (!canUse(s, k)) return false; s.tool = k; if (k === 'dye' && arg !== undefined) s.color = arg; if (k === 'acc' && arg !== undefined) s.accKind = arg; s.hold = null; s.ev.push({ k: 'tool' }); return true; }
+const canUse = (s, k) => k === 'cut' || k === 'fine' || k === 'grow' || !!s.cfg[k];
+function setTool(s, k, arg) { if (!canUse(s, k)) return false; s.tool = k; if (k === 'dye' && arg !== undefined) s.color = arg; if (k === 'acc' && arg !== undefined) s.accKind = arg; s.hold = null; s.ev.push({ k: 'tool', tool: k }); return true; }
 const brushOf = s => 38 + s.up.brush * 8;
 const inFace = (x, y) => Math.abs(x) <= FACE && y < CHIN;
 function down(s, x, y) {
+  if (s.tool === 'fine') y -= LIFT;
   if (s.phase !== 'work' || s.end) return; const p = { x: x - s.off.x, y: y - s.off.y };
   if (s.tool === 'acc') {
     const i = ACC_AT.map((a, i) => ({ i, d: Math.hypot(a.x - p.x, a.y - p.y) })).sort((a, b) => a.d - b.d)[0]; if (i.d > 120) return;
@@ -110,17 +111,18 @@ function down(s, x, y) {
   }
   s.hold = { x, y, rx: p.x, ry: p.y }; work(s, 0);
 }
-function move(s, x, y) { if (!s.hold) return; s.hold.x = x; s.hold.y = y; if (s.tool === 'cut' || s.tool === 'dye') work(s, 0); }
+function move(s, x, y) { if (!s.hold) return; s.hold.x = x; s.hold.y = s.tool === 'fine' ? y - LIFT : y; if (s.tool === 'cut' || s.tool === 'fine' || s.tool === 'dye') work(s, 0); }
 function up(s) { s.hold = null; }
 function work(s, dt) { // 손가락이 머리에 닿아 있는 동안. 머리가 움직이면 그만큼 어긋난다
   const p = s.hold; if (!p) return; const x = p.x - s.off.x, y = p.y - s.off.y, ox = p.rx, oy = p.ry; p.rx = x; p.ry = y;
-  if (s.tool === 'cut') {
+  if (s.tool === 'cut' || s.tool === 'fine') {
     const a = Math.min(ox, x) - 5, b = Math.max(ox, x) + 5; let n = 0;
     each(s, (h, front) => {
       if (h.x < a || h.x > b) return;
       const u = Math.abs(x - ox) < 1 ? 1 : Math.max(0, Math.min(1, (h.x - ox) / (x - ox))); let c = oy + (y - oy) * u;
       if (front !== inFace(h.x, c)) return; c = Math.max(c, front ? -84 : Math.abs(h.x) > FACE ? -10 : CHIN + 8);
       if (s.wish && s.up.snap) { const g = goalEnd(s, h, front); if (Math.abs(c - g) < 8 + s.up.snap * 7) c = g; } // 명품 가위는 가까운 점선에 붙는다
+      if (s.wish && s.tool === 'fine') { const g = goalEnd(s, h, front); if (c > g - 45 && c < g + 12) c = g; } // 세밀 가위는 부탁한 길이에서 멈춘다. 크게 벗어나면 그대로 잘린다
       if (c < h.end - 2) { const k = Math.floor((c - h.root) / SEG); if (n++ < 40) s.ev.push({ k: 'snip', x: h.x + s.off.x, y: c + s.off.y, len: h.end - c, c: h.col[Math.max(0, Math.min(25, k))] }); h.end = c; }
     });
   }
@@ -145,11 +147,12 @@ function done(s) {
 }
 function step(s, dt) {
   if (s.end) return; s.t += dt; s.gt += dt; if (!s.free) s.left -= dt;
-  s.off = offOf(s); s.tonic = Math.min(1, s.tonic + dt * .05); if (s.phase === 'work') { each(s, h => { if (h.heat > 0) h.heat -= dt; }); work(s, dt); }
+  s.calm = Math.max(0, Math.min(1, s.calm + (s.tool === 'fine' ? 3 : -3) * dt)); s.off = offOf(s); s.off.x *= 1 - s.calm * .8; s.off.y *= 1 - s.calm * .8; // 세밀 가위를 들면 손님도 얌전해진다
+  s.tonic = Math.min(1, s.tonic + dt * .05); if (s.phase === 'work') { each(s, h => { if (h.heat > 0) h.heat -= dt; }); work(s, dt); }
   s.scoreT -= dt; if (s.scoreT <= 0 && s.wish && s.phase === 'work') { s.scoreT = .15; const was = heartsOf(s.score.total); s.score = scoreOf(s); const now = heartsOf(s.score.total); if (now > was) s.ev.push({ k: 'level', h: now }); }
   if (s.phase === 'bye') { s.pt -= dt; if (s.pt <= 0) { if (s.served >= s.cfg.n) s.end = s.hearts >= s.cfg.need ? 'win' : 'lose'; else { newGuest(s); s.ev.push({ k: 'enter' }); } } }
   else if (s.left <= 0) s.end = s.hearts >= s.cfg.need ? 'win' : 'lose';
 }
 const starsOf = s => s.end !== 'win' ? 0 : 1 + (s.hearts >= s.cfg.need + 1 || s.hearts === s.cfg.n * 3) + (s.hearts === s.cfg.n * 3);
 const payOf = s => s.money + starsOf(s) * 10 + (s.end === 'win' ? Math.round(Math.max(0, s.left) / 3) : 0);
-if (typeof module !== 'undefined') module.exports = { CHIN, FACE, LONG, SEG, DAYS, UPGRADES, ACC_AT, freshUp, dayOf, seeded, brushOf, newDay, newFree, newGuest, setTool, down, move, up, done, step, scoreOf, heartsOf, starsOf, payOf, each, goalEnd, wantColor, segY, seen, wishHair };
+if (typeof module !== 'undefined') module.exports = { LIFT, CHIN, FACE, LONG, SEG, DAYS, UPGRADES, ACC_AT, freshUp, dayOf, seeded, brushOf, newDay, newFree, newGuest, setTool, down, move, up, done, step, scoreOf, heartsOf, starsOf, payOf, each, goalEnd, wantColor, segY, seen, wishHair };
