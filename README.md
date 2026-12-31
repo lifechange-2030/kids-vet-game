@@ -3,6 +3,9 @@
 태블릿으로 하는 어린이 직업체험 게임 모음입니다. 광고, 결제, 회원가입이 없고 기록은 기기 안에만 저장됩니다.
 
 - 메인 화면: https://lifechange-2030.github.io/kids-vet-game/
+- 마술사: https://lifechange-2030.github.io/kids-vet-game/magic/
+- 잠수부: https://lifechange-2030.github.io/kids-vet-game/diver/
+- 로봇 공학자: https://lifechange-2030.github.io/kids-vet-game/robot/
 - 축구 선수: https://lifechange-2030.github.io/kids-vet-game/soccer/
 - 아이돌 가수: https://lifechange-2030.github.io/kids-vet-game/idol/
 - 고고학자: https://lifechange-2030.github.io/kids-vet-game/digger/
