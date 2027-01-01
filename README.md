@@ -3,6 +3,18 @@
 태블릿으로 하는 어린이 직업체험 게임 모음입니다. 광고, 결제, 회원가입이 없고 기록은 기기 안에만 저장됩니다.
 
 - 메인 화면: https://lifechange-2030.github.io/kids-vet-game/
+- 스턴트맨: https://lifechange-2030.github.io/kids-vet-game/stunt/
+- 태권도 선수: https://lifechange-2030.github.io/kids-vet-game/taekwondo/
+- 산악 구조대: https://lifechange-2030.github.io/kids-vet-game/mountain/
+- 택배기사: https://lifechange-2030.github.io/kids-vet-game/courier/
+- 기관사: https://lifechange-2030.github.io/kids-vet-game/train/
+- 크레인 기사: https://lifechange-2030.github.io/kids-vet-game/crane/
+- 패션디자이너: https://lifechange-2030.github.io/kids-vet-game/fashion/
+- 게임 개발자: https://lifechange-2030.github.io/kids-vet-game/gamedev/
+- 아이스크림 사장: https://lifechange-2030.github.io/kids-vet-game/icecream/
+- 농부: https://lifechange-2030.github.io/kids-vet-game/farmer/
+- 우주 비행사: https://lifechange-2030.github.io/kids-vet-game/astronaut/
+- 탐정: https://lifechange-2030.github.io/kids-vet-game/detective/
 - 마술사: https://lifechange-2030.github.io/kids-vet-game/magic/
 - 잠수부: https://lifechange-2030.github.io/kids-vet-game/diver/
 - 로봇 공학자: https://lifechange-2030.github.io/kids-vet-game/robot/

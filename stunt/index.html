@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<!-- 스턴트맨 게임의 시작 페이지 -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="아슬아슬 액션단">
+<meta name="theme-color" content="#2b2440">
+<title>아슬아슬 액션단</title>
+<link rel="stylesheet" href="../common/style.css">
+<style>:root { --ink:#2b2440; --node:#ffd9b8; }</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv"></canvas><div id="ui"></div></div>
+<div id="rotate"><p>태블릿을 가로로 돌려 주세요.</p></div>
+<script src="../common/core.js"></script>
+<script src="../common/pen.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/draw.js"></script>
+<script src="../common/shell.js"></script>
+<script>REACT.bang = e => { puff(.35, 700, .35); tone(140, .25, .14, "triangle", 0, 60); shake = 9; burst(e.x + CX, e.y + CY, 26, PARTY, 520); };</script>
+</body>
+</html>
