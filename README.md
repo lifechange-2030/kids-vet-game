@@ -3,6 +3,9 @@
 태블릿으로 하는 어린이 직업체험 게임 모음입니다. 광고, 결제, 회원가입이 없고 기록은 기기 안에만 저장됩니다.
 
 - 메인 화면: https://lifechange-2030.github.io/kids-vet-game/
+- 고생물학자: https://lifechange-2030.github.io/kids-vet-game/paleo/
+- 놀이공원 직원: https://lifechange-2030.github.io/kids-vet-game/park/
+- 어부: https://lifechange-2030.github.io/kids-vet-game/fisher/
 - 스턴트맨: https://lifechange-2030.github.io/kids-vet-game/stunt/
 - 태권도 선수: https://lifechange-2030.github.io/kids-vet-game/taekwondo/
 - 산악 구조대: https://lifechange-2030.github.io/kids-vet-game/mountain/
