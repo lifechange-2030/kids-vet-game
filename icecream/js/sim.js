@@ -1,4 +1,4 @@
-// 아이스크림 가게 사장 게임의 규칙 (휘휘 젓기, 콘 굽기, 높이 쌓기, 토핑 뿌리기, 녹기 전에). 쉬운 편이다
+// 아이스크림 가게 사장 게임의 규칙 (휘휘 젓기, 콘 굽기, 높이 쌓기, 토핑 뿌리기, 녹기 전에, 줄 듯 말 듯). 쉬운 편이다
 if (typeof module !== 'undefined') var { makeCore, clamp, dist, pick, shuffle, slow } = require('../../common/core.js');
 const UPGRADES = { scoop: [60, 120, 200], shaker: [60, 120, 200], fridge: [60, 120] }, CHEER = '최고의 아이스크림!';
 const TASTE = [['바닐라', '#fff0bd', '#f4d98a'], ['딸기', '#ff9ec0', '#f2719f'], ['초코', '#96613f', '#744628'], ['민트', '#92e6c8', '#5fcaa5'], ['소다', '#86c9f8', '#57a8e6']];
@@ -11,30 +11,32 @@ const ROUNDS = {
   beach: { say: '너무 더워요! 녹기 전에 주세요!', e: '🏖️', name: '바닷가 가게', f: 4, look: 1, bg: '#cdeeff', care: ['churn', 'serve'], main: 'serve' },
   mint: { say: '시원한 민트 맛을 만들어 주세요!', e: '🌿', name: '민트 맛', f: 3, look: 4, bg: '#d3f5e6', care: ['churn', 'stack'], main: 'churn' },
   birth: { say: '생일 탑을 쌓고 예쁘게 뿌려 줘요!', e: '🎂', name: '생일 탑', f: 1, look: 2, bg: '#ffd6d6', care: ['stack', 'topping'], main: 'stack' },
-  fest: { say: '여름 잔치예요! 얼른 나눠 주세요!', e: '🎉', name: '여름 잔치', f: 4, look: 0, bg: '#fff0b0', care: ['churn', 'cone', 'stack', 'topping', 'serve'], main: 'serve' }
+  fest: { say: '여름 잔치예요! 얼른 나눠 주세요!', e: '🎉', name: '여름 잔치', f: 4, look: 0, bg: '#fff0b0', care: ['churn', 'cone', 'stack', 'topping', 'serve'], main: 'serve' },
+  turkey: { say: '터키 아저씨처럼 줄 듯 말 듯 해 주세요!', e: '🔔', name: '터키 아저씨', f: 0, look: 3, bg: '#ffdcc2', care: ['churn', 'tease'], main: 'tease' }
 };
 const DAYS = [
   { name: '가게 여는 날', time: 140, need: 3, v: 1, list: [['tower', 'stack'], ['berry', 'churn']], hint: '콘 위에서 손을 떼요' },
-  { name: '토핑 듬뿍', time: 140, need: 3, v: 1.05, list: [['sprinkle', 'topping'], ['crisp', 'cone']], hint: '쓱쓱 골고루 뿌려요' },
+  { name: '터키 아저씨', time: 140, need: 3, v: 1.05, list: [['turkey', 'tease'], ['sprinkle', 'topping']], hint: '손을 뻗으면 쏙 빼요' },
   { name: '더운 날', time: 150, need: 3, v: 1.1, list: [['beach', 'serve'], ['tower', 'cone', 'stack']], hint: '생각 풍선을 봐요' },
   { name: '민트의 날', time: 150, need: 3, v: 1.16, list: [['mint', 'churn', 'stack'], ['sprinkle', 'topping']], hint: '동그랗게 휘휘 저어요' },
   { name: '생일잔치', time: 215, need: 5, v: 1.24, list: [['birth', 'stack', 'topping'], ['beach', 'serve'], ['crisp', 'cone']], hint: '생일 축하해요!' },
-  { name: '두 겹 아이스크림', time: 215, need: 5, v: 1.32, list: [['beach', 'churn', 'serve'], ['sprinkle', 'topping'], ['tower', 'stack']], hint: '위아래 맛을 잘 봐요' },
+  { name: '두 겹 아이스크림', time: 215, need: 5, v: 1.32, list: [['beach', 'churn', 'serve'], ['sprinkle', 'topping'], ['turkey', 'tease']], hint: '위아래 맛을 잘 봐요' },
   { name: '거꾸로 휘휘', time: 215, need: 5, v: 1.4, list: [['berry', 'churn', 'topping'], ['crisp', 'cone'], ['birth', 'stack']], hint: '화살표 쪽으로 저어요' },
-  { name: '바람 부는 날', time: 220, need: 5, v: 1.48, list: [['tower', 'cone', 'stack'], ['mint', 'churn'], ['beach', 'serve']], hint: '탑이 더 흔들려요' },
+  { name: '바람 부는 날', time: 220, need: 5, v: 1.48, list: [['tower', 'cone', 'stack'], ['turkey', 'churn', 'tease'], ['beach', 'serve']], hint: '탑이 더 흔들려요' },
   { name: '바쁜 주말', time: 225, need: 5, v: 1.55, list: [['sprinkle', 'stack', 'topping'], ['crisp', 'cone', 'serve'], ['berry', 'churn']], hint: '손님이 많아요' },
-  { name: '여름 잔치', time: 290, need: 6, v: 1.62, list: [['fest', 'churn', 'topping', 'serve'], ['tower', 'cone', 'stack'], ['mint', 'churn']], hint: '모두 모두 모였어요!' }
+  { name: '여름 잔치', time: 290, need: 6, v: 1.62, list: [['fest', 'churn', 'topping', 'serve'], ['tower', 'cone', 'stack'], ['turkey', 'tease']], hint: '모두 모두 모였어요!' }
 ];
 const ok = (s, x, y, w) => { s.combo = (s.combo || 0) + 1; s.ev.push({ k: 'snap', x, y, s: w || (s.combo > 2 ? `${s.combo}콤보!` : '') }); if (s.combo % 10 === 0) s.ev.push({ k: 'boom', x: 0, y: -40, s: CHEER }); };
 const no = (s, x, y, w) => { s.combo = 0; s.ev.push({ k: 'no', x, y, s: w }); };
 // 끝없는 판: 부탁마다 꼭 필요한 놀이에 하나를 더한다
-const endless = k => { const ids = Object.keys(ROUNDS); return [0, 1, 2].map(i => { const id = ids[(k + i * 3) % 8], R = ROUNDS[id], x = R.care.filter(c => c !== R.main), y = x[k % x.length]; return [id, ...R.care.filter(c => c === R.main || c === y)]; }); };
+const endless = k => { const ids = Object.keys(ROUNDS); return [0, 1, 2].map(i => { const id = ids[(k + i * 3) % 9], R = ROUNDS[id], x = R.care.filter(c => c !== R.main), y = x[k % x.length]; return [id, ...R.care.filter(c => c === R.main || c === y)]; }); };
 const BOWL = [0, 45], TUB = [[-485, -40], [-305, -40], [-485, 150], [-305, 150]], CX0 = 110, RIM = 138, UP = 62; // 통의 가운데, 맛 통, 콘의 가로 자리와 입구 높이, 한 덩이 높이
 const IRON = [[-430, 10], [-130, 10]], BOARD = [330, 55], GOLD = [3.6, 8], goldEnd = s => GOLD[1] - (s.cfg.v - 1) * 3.6 + s.up.fridge * .4; // 와플 기계, 마는 판, 노릇한 때(초)
 const TOP = [[450, -165], [450, -40], [450, 85], [450, 210]], TNAME = ['별사탕', '초코칩', '땅콩', '젤리'];
 // 토핑을 뿌릴 모양. 동그라미 [x, y, 반지름]을 모은 것
 const SHAPES = [[[0, 30, 165]], [[-95, 75, 112], [95, 75, 112]], [[-112, 92, 104], [112, 92, 104], [0, -52, 104]]];
 const LINE = [-330, -40, 250], SLOT = [[-390, 232], [-130, 232], [130, 232], [390, 232]];
+const ZONE = [170, 15, 135], REST = [318, 82], PALM = [262, 120]; // 콘을 내밀 자리, 손님 손이 쉬는 자리, 두 손을 모아 받는 자리
 const PLAYS = {
   churn: { icon: '🌀', tell: '동그라미를 그리며 휘휘! 너무 빠르지도 느리지도 않게',
     open(s, p, v) { p.R = 2; p.r = 0; p.u = 0; p.good = 0; p.n = 0; p.w = 0; p.a = null; p.spin = 0; p.dir = 0; p.turn = 6; p.ice = []; p.next = 2; p.gap = 0; p.crush = 0; },
@@ -69,7 +71,23 @@ const PLAYS = {
     life: s => 21 - s.cfg.v * 4 + s.up.fridge * 2, wait: s => 29 - s.cfg.v * 8,
     down(s, p, x, y) { const i = SLOT.findIndex(([a, b], i) => p.a[i] && Math.abs(a - x) < 105 && Math.abs(b - y) < 105); if (i >= 0) { p.g = { i, x, y }; s.ev.push({ k: 'grab' }); } }, move(s, p, x, y) { if (p.g) { p.g.x = x; p.g.y = y; } },
     up(s, p) { const q = p.g; p.g = null; if (!q || q.y > 165) return; const a = p.a[q.i], j = LINE.map((x, j) => [Math.abs(x - q.x), j]).filter(([d, j]) => d < 145 && p.c[j] && !p.c[j].out).sort((a, b) => a[0] - b[0]).map(a => a[1])[0]; if (j === undefined || !a) return; const c = p.c[j]; if (!this.same(a.f, c.f)) { p.wrong++; return no(s, LINE[j], 0, '이 맛이 아니에요'); } p.a[q.i] = null; c.out = 1; c.happy = 1; p.hit++; p.i++; ok(s, LINE[j], 0, '시원해요!'); },
-    step(s, p, dt) { p.a.forEach((a, i) => { if (!a) return; a.in = Math.max(0, a.in - dt); a.t += dt; if (a.t > this.life(s) && !(p.g && p.g.i === i)) { p.a[i] = null; s.ev.push({ k: 'plus', x: SLOT[i][0], y: 190, s: '녹았어요' }); } }); p.c.forEach((c, j) => { if (!c) return; c.in = Math.max(0, c.in - dt); if (c.out > 0) { if ((c.out -= dt) <= 0) this.come(s, p, j); return; } c.t += dt; if (c.t > this.wait(s)) { c.out = .8; p.i++; no(s, LINE[j], 0, '다음에 올게요'); } }); this.fill(s, p); if (p.i >= p.n && !p.c.some(Boolean)) G.done(s, .06 + p.hit / p.n - p.wrong * .08); else if (p.t > 85) G.done(s, p.hit / p.n * .9); } }
+    step(s, p, dt) { p.a.forEach((a, i) => { if (!a) return; a.in = Math.max(0, a.in - dt); a.t += dt; if (a.t > this.life(s) && !(p.g && p.g.i === i)) { p.a[i] = null; s.ev.push({ k: 'plus', x: SLOT[i][0], y: 190, s: '녹았어요' }); } }); p.c.forEach((c, j) => { if (!c) return; c.in = Math.max(0, c.in - dt); if (c.out > 0) { if ((c.out -= dt) <= 0) this.come(s, p, j); return; } c.t += dt; if (c.t > this.wait(s)) { c.out = .8; p.i++; no(s, LINE[j], 0, '다음에 올게요'); } }); this.fill(s, p); if (p.i >= p.n && !p.c.some(Boolean)) G.done(s, .06 + p.hit / p.n - p.wrong * .08); else if (p.t > 85) G.done(s, p.hit / p.n * .9); } },
+  // st: show(내밀기) → aim(손님이 손을 들고 노림) → grab(확 뻗음) → back(돌아감), 많이 웃기면 give(진짜로 건네기) → bye
+  tease: { icon: '🔔', tell: '콘을 손님 앞에 내밀고, 손을 뻗으면 쏙! 빼요',
+    open(s, p, v) { p.R = 3; p.r = 0; p.caught = 0; p.sulk = 0; p.miss = 0; p.look = Math.floor(s.rng() * 6); this.guest(s, p); }, guest(s, p) { p.need = s.cfg.v > 1.28 ? 4 : 3; p.fun = 0; p.st = 'show'; p.u = 0; p.still = 0; p.x = -150; p.y = 20; p.sp = 0; p.hx = REST[0]; p.hy = REST[1]; p.f = Math.floor(s.rng() * 5); p.look = (p.look + 1) % 6; p.f2 = 0; },
+    aimT: (s, p) => 1.7 - s.cfg.v * .3 + s.up.scoop * .04 + Math.min(.6, p.miss * .2), // 잇달아 잡히면 손님이 조금 더 머뭇거린다
+    near: p => dist(p.x, p.y, ZONE[0], ZONE[1]) < ZONE[2],
+    aim(s, p, quick) { p.st = 'aim'; p.u = 0; p.T = this.aimT(s, p) * (quick ? .85 : 1); p.tx = p.x; p.ty = p.y; p.again = quick ? 0 : s.cfg.v > 1.28 && s.rng() < .5 ? 1 : 0; s.ev.push({ k: 'ask' }); },
+    step(s, p, dt) { const h = s.hold, go = h && p.st !== 'bye' && p.st !== 'caught'; if (go) { const X = clamp(h.x, -270, 330), Y = clamp(h.y, -170, 220), d = dist(X, Y, p.x, p.y), m = Math.min(d, 1300 * dt); if (d > .5) { p.x += (X - p.x) / d * m; p.y += (Y - p.y) / d * m; } p.sp += (m / dt - p.sp) * Math.min(1, dt * 12); } else p.sp *= .7; p.u += dt;
+      const hand = (x, y, q) => { p.hx += (x - p.hx) * q; p.hy += (y - p.hy) * q; };
+      if (p.st === 'show') { hand(...REST, .2); p.still = this.near(p) && p.sp < 240 ? p.still + dt : 0; if (p.still > .4) this.aim(s, p); }
+      else if (p.st === 'aim') { hand(REST[0] - 20, REST[1] - 90, .2); if (p.u >= p.T) { p.st = 'grab'; p.u = 0; p.gx = p.hx; p.gy = p.hy; s.ev.push({ k: 'whoosh' }); } }
+      else if (p.st === 'grab') { const q = Math.min(1, p.u / .2); p.hx = p.gx + (p.tx - p.gx) * q; p.hy = p.gy + (p.ty - p.gy) * q; if (q < 1) return; p.u = 0; p.still = 0; if (dist(p.x, p.y, p.tx, p.ty) < 80) { p.caught++; p.miss++; p.st = 'caught'; no(s, p.tx, p.ty - 80, '앗, 잡혔어요!'); } else { p.fun++; p.miss = 0; ok(s, p.tx, p.ty - 70, ['쏙!', '메롱!', '어디 갔지?', '못 잡았죠?'][p.fun % 4]); if (p.fun >= p.need) p.st = 'give'; else if (p.again) this.aim(s, p, true); else p.st = 'back'; } }
+      else if (p.st === 'back') { hand(...REST, .2); if (p.u > .55) { p.st = 'show'; p.u = 0; } }
+      else if (p.st === 'caught') { if (p.u > .5) { p.x += (-150 - p.x) * .2; p.y += (20 - p.y) * .2; hand(...REST, .2); } if (p.u > 1.1) { p.st = 'show'; p.u = 0; } }
+      else if (p.st === 'give') { hand(...PALM, .2); if (p.u > 7 && !p.f2) { p.f2 = 1; p.sulk++; no(s, 380, -150, '이제 진짜 주세요'); } p.still = dist(p.x, p.y, PALM[0], PALM[1] - 40) < 95 && p.sp < 300 ? p.still + dt : 0; if (p.still > .25) { p.st = 'bye'; p.u = 0; s.ev.push({ k: 'boom', x: 240, y: -40, s: '맛있게 드세요!' }); } }
+      else if (p.st === 'bye' && p.u > 1.4) { if (++p.r >= p.R) return G.done(s, 1.08 - p.caught * .07 - p.sulk * .06 - slow(p.t, 50, 80)); this.guest(s, p); }
+      if (p.t > 72 && s.phase === 'work') G.done(s, (p.r + p.fun / p.need * .8) / p.R * .8); } }
 };
 const G = makeCore({ UPGRADES, ROUNDS, DAYS, PLAYS, more: '끝없는 여름', moreTime: 260, endless });
-if (typeof module !== 'undefined') module.exports = { G, PLAYS, TASTE, BOWL, TUB, CX0, RIM, UP, IRON, BOARD, GOLD, goldEnd, TOP, TNAME, SHAPES, LINE, SLOT };
+if (typeof module !== 'undefined') module.exports = { G, PLAYS, TASTE, BOWL, TUB, CX0, RIM, UP, IRON, BOARD, GOLD, goldEnd, TOP, TNAME, SHAPES, LINE, SLOT, ZONE, REST, PALM };

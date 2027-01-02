@@ -3,6 +3,18 @@
 태블릿으로 하는 어린이 직업체험 게임 모음입니다. 광고, 결제, 회원가입이 없고 기록은 기기 안에만 저장됩니다.
 
 - 메인 화면: https://lifechange-2030.github.io/kids-vet-game/
+- 양궁 선수: https://lifechange-2030.github.io/kids-vet-game/archery/
+- 야구 선수: https://lifechange-2030.github.io/kids-vet-game/baseball/
+- 스키 선수: https://lifechange-2030.github.io/kids-vet-game/ski/
+- 지휘자: https://lifechange-2030.github.io/kids-vet-game/conductor/
+- DJ: https://lifechange-2030.github.io/kids-vet-game/dj/
+- 서커스 곡예사: https://lifechange-2030.github.io/kids-vet-game/circus/
+- 자동차 정비사: https://lifechange-2030.github.io/kids-vet-game/mechanic/
+- 도예가: https://lifechange-2030.github.io/kids-vet-game/potter/
+- 건축가: https://lifechange-2030.github.io/kids-vet-game/architect/
+- 화산학자: https://lifechange-2030.github.io/kids-vet-game/volcano/
+- 극지 연구원: https://lifechange-2030.github.io/kids-vet-game/polar/
+- 양봉가: https://lifechange-2030.github.io/kids-vet-game/beekeeper/
 - 고생물학자: https://lifechange-2030.github.io/kids-vet-game/paleo/
 - 놀이공원 직원: https://lifechange-2030.github.io/kids-vet-game/park/
 - 어부: https://lifechange-2030.github.io/kids-vet-game/fisher/

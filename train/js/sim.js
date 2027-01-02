@@ -12,22 +12,32 @@ const DAYS = [
   { name: '첫 기차', time: 110, need: 4, v: 1, list: [['first', 'signal'], ['sea', 'stop']], hint: '신호등을 쓱 가리켜요' },
   { name: '소풍 기차', time: 105, need: 4, v: 1.1, list: [['school', 'door'], ['yard', 'switch']], hint: '다 타면 문을 닫아요' },
   { name: '화물 기차', time: 145, need: 4, v: 1.2, list: [['cargo', 'switch', 'curve'], ['sea', 'stop']], hint: '굽은 길 전에 미리 천천히' },
-  { name: '큰 기차역', time: 145, need: 4, v: 1.3, list: [['yard', 'switch', 'signal'], ['school', 'door']], hint: '갈림길을 톡톡!' },
+  { name: '큰 기차역', time: 145, need: 4, v: 1.3, list: [['yard', 'switch', 'signal'], ['school', 'door']], hint: '갈림길이 하나 더 생겼어요!' },
   { name: '비 오는 날', time: 180, need: 6, v: 1.42, list: [['sea', 'curve', 'stop'], ['first', 'signal'], ['school', 'door']], hint: '비가 오면 더 일찍 떼요' },
   { name: '눈꽃 기차', time: 185, need: 6, v: 1.55, list: [['snow', 'signal', 'curve'], ['yard', 'switch'], ['sea', 'stop']], hint: '안개 속 표지를 잘 봐요' },
   { name: '빠른 기차', time: 180, need: 6, v: 1.68, list: [['feast', 'switch', 'door'], ['cargo', 'curve'], ['first', 'signal']], hint: '빠른 기차가 지나가요!' },
   { name: '밤 기차', time: 185, need: 6, v: 1.8, list: [['night', 'signal', 'stop'], ['school', 'door'], ['yard', 'switch']], hint: '신호가 갑자기 바뀌어요' },
   { name: '명절 기차', time: 215, need: 7, v: 1.9, list: [['feast', 'switch', 'door'], ['snow', 'signal', 'curve'], ['sea', 'stop']], hint: '역이 북적북적해요' },
-  { name: '마지막 기차', time: 260, need: 8, v: 2, list: [['night', 'signal', 'stop', 'door'], ['cargo', 'switch', 'curve'], ['sea', 'stop']], hint: '끝까지 안전하게!' }
+  { name: '마지막 기차', time: 260, need: 7, v: 2, list: [['night', 'signal', 'stop', 'door'], ['cargo', 'switch', 'curve'], ['sea', 'stop']], hint: '끝까지 안전하게!' }
 ];
 const ok = (s, x, y, w) => { s.combo = (s.combo || 0) + 1; s.ev.push({ k: 'snap', x, y, s: w || (s.combo > 2 ? `${s.combo}콤보!` : '') }); if (s.combo % 10 === 0) s.ev.push({ k: 'boom', x: 0, y: -40, s: CHEER }); };
 const no = (s, x, y, w) => { s.combo = 0; s.ev.push({ k: 'no', x, y, s: w }); };
 // 끝없는 판: 부탁마다 꼭 필요한 놀이에 하나를 더한다
 const endless = k => { const ids = Object.keys(ROUNDS); return [0, 1, 2].map(i => { const id = ids[(k + i * 3) % 8], R = ROUNDS[id], x = R.care.filter(c => c !== R.main), y = x[k % x.length]; return [id, ...R.care.filter(c => c === R.main || c === y)]; }); };
-const NOSE = -40, FORK = [[-230, 20], [70, -105], [70, 145]], STOPS = [[470, -180], [470, -40], [470, 80], [470, 220]], LEVER = { x: 480, y: [-110, 35, 180] }, DOORX = [-405, -135, 135, 405];
-// 선로 바꾸기: 기차 b의 지금 자리
-const spot = b => { const a = b.seg === 0 ? [-700, 20] : b.seg === 1 ? FORK[0] : FORK[b.n], c = b.seg === 0 ? FORK[0] : b.seg === 1 ? FORK[b.n] : STOPS[b.to], L = dist(...a, ...c), u = Math.min(1, b.q / L); return { x: a[0] + (c[0] - a[0]) * u, y: a[1] + (c[1] - a[1]) * u, rot: Math.atan2(c[1] - a[1], c[0] - a[0]), L }; };
-const LINE = 470 + dist(...FORK[0], ...FORK[1]) + dist(...FORK[1], ...STOPS[0]);
+const NOSE = -40, LEVER = { x: 480, y: [-110, 35, 180] }, DOORX = [-405, -135, 135, 405];
+// 선로 바꾸기: 역이 n개인 길. at은 자리(앞쪽 K개는 갈림길, 나머지는 역), to는 갈림길이 이어지는 두 자리, own은 그 길로 갈 수 있는 역의 범위
+const yardOf = n => {
+  const K = n - 1, at = [], to = [], own = [], ys = n === 4 ? [-180, -40, 80, 220] : Array.from({ length: n }, (_, i) => -222 + i * 492 / (n - 1)), xs = n === 4 ? [-230, 70] : [-330, -90, 150]; let f = 0;
+  const make = (a, b, d) => { if (b - a === 1) { at[K + a] = [470, ys[a]]; own[K + a] = [a, b]; return K + a; } const i = f++, m = Math.ceil((a + b) / 2); own[i] = [a, b]; to[i] = [make(a, m, d + 1), make(m, b, d + 1)]; const [p, q] = to[i]; at[i] = [xs[d], d ? Math.round((at[p][1] + at[q][1]) / 2) : 20]; if (n === 4 && d) at[i][1] = a ? 145 : -105; return i; };
+  make(0, n, 0); const far = i => i < K ? Math.max(...to[i].map(j => dist(...at[i], ...at[j]) + far(j))) : 0;
+  return { n, K, at, to, own, line: at[0][0] + 700 + far(0) };
+};
+const YARD = {}, IN = [-700, 20]; for (let n = 4; n <= 8; n++) YARD[n] = yardOf(n);
+// 단계가 오를수록 역과 갈림길이 하나씩 늘어난다 (갈림길 3개에서 7개까지)
+const stations = v => 4 + (v > 1.25) + (v > 1.5) + (v > 1.62) + (v > 1.85);
+// 갈림길 i에서 역 c로 가려면 어느 쪽인지. 갈 수 없으면 -1
+const side = (Y, i, c) => i >= Y.K || c < Y.own[i][0] || c >= Y.own[i][1] ? -1 : c >= Y.own[Y.to[i][1]][0] ? 1 : 0;
+const spot = (Y, b) => { const a = b.from < 0 ? IN : Y.at[b.from], c = Y.at[b.go], L = dist(...a, ...c), u = Math.min(1, b.q / L); return { x: a[0] + (c[0] - a[0]) * u, y: a[1] + (c[1] - a[1]) * u, rot: Math.atan2(c[1] - a[1], c[0] - a[0]), L }; };
 // 신호등이 다가오는 모습: u 0이면 멀리, 1이면 바로 앞
 const lamp = (p, u = p.u) => { const z = .5 + u * u * .6; return { x: p.side * (90 + 190 * u), y: -20 - 75 * u, z }; };
 const SEC = 900, RAILX = -290;
@@ -41,20 +51,21 @@ const PLAYS = {
     step(s, p, dt) { const want = [1, .42, 0][p.lever]; p.sp += (want - p.sp) * Math.min(1, dt * 4); p.way += p.sp * dt; if (p.end) { if ((p.end -= dt) > 0) return; p.end = 0; if (++p.i >= p.n) return G.done(s, .05 + p.pt / p.n * 1.02); return this.next(s, p); }
       if (p.flip === 1 && p.u > .42) { p.flip = 2; p.col = (p.col + 1 + Math.floor(s.rng() * 2)) % 3; s.ev.push({ k: 'ask' }); s.ev.push({ k: 'plus', x: 0, y: -190, s: '신호가 바뀌었어요!' }); } const ready = p.seen && p.lever === p.col && p.flip !== 1; p.u += dt / p.life * (ready ? 2.4 : 1); if (p.u < 1) return; p.u = 1; p.end = .5; const good = p.lever === p.col; if (good && p.seen) { p.pt++; ok(s, 0, -120, ['출발!', '천천히!', '정지!'][p.col]); } else if (good) { p.pt += .5; no(s, 0, -120, '신호를 가리켜야 해요'); } else no(s, 0, -120, ['초록불은 가요', '노란불은 천천히', '빨간불은 멈춰요'][p.col]); } },
   switch: { icon: '🔀', tell: '갈림길을 톡! 기차와 같은 색 역으로 길을 바꿔 줘요',
-    V: v => 178 + v * 42, open(s, p, v) { p.n = 15; p.i = 0; p.hit = 0; p.out = 0; p.sw = [0, 0, 1]; p.b = []; p.next = .3; p.last = -1; p.end = 0; },
-    down(s, p, x, y) { s.hold = null; const i = FORK.findIndex(([a, b]) => dist(a, b, x, y) < 92 + s.up.glove * 3); if (i < 0) return; p.sw[i] ^= 1; p.tap = [i, p.t]; s.ev.push({ k: 'tick', up: p.sw[i] }); },
-    step(s, p, dt) { const v = s.cfg.v; if (p.i < p.n && (p.next -= dt) <= 0) { const fast = v > 1.38 && s.rng() < .3, V = this.V(v) * (fast ? 1.4 : 1); if (p.t + LINE / V < (p.eta || 0) + .6) p.next = .08; else { let c; do c = Math.floor(s.rng() * 4); while (c === p.last); p.last = c; p.b.push({ c, seg: 0, q: 0, V, fast }); p.eta = p.t + LINE / V; p.i++; p.next = 2.95 - v * .62 + s.rng() * .3; if (fast) s.ev.push({ k: 'whoosh' }); } }
-      for (const b of p.b) { b.q += b.V * dt; const L = spot(b).L; if (b.q < L) continue; b.q -= L; if (b.seg === 0) { b.seg = 1; b.n = p.sw[0] ? 2 : 1; } else if (b.seg === 1) { b.seg = 2; b.to = (b.n - 1) * 2 + p.sw[b.n]; } else { b.off = 1; p.out++; const [x, y] = STOPS[b.to]; if (b.to === b.c) { p.hit++; ok(s, x - 40, y, '도착!'); } else no(s, x - 60, y, '다른 역이에요'); } } p.b = p.b.filter(b => !b.off); if (p.out >= p.n) G.done(s, .04 + p.hit / p.n * 1.03); } },
+    V: v => 178 + v * 42, open(s, p, v) { p.n = 15; p.i = 0; p.hit = 0; p.out = 0; p.Y = YARD[stations(v)]; p.sw = p.Y.to.map((_, i) => i && i % 2 === 0 ? 1 : 0); p.b = []; p.next = .3; p.last = -1; p.end = 0; },
+    down(s, p, x, y) { s.hold = null; let i = -1, near = 92 + s.up.glove * 3; p.sw.forEach((_, j) => { const d = dist(...p.Y.at[j], x, y); if (d < near) { near = d; i = j; } }); if (i < 0) return; p.sw[i] ^= 1; p.tap = [i, p.t]; s.ev.push({ k: 'tick', up: p.sw[i] }); },
+    step(s, p, dt) { const v = s.cfg.v, Y = p.Y, LINE = Y.line; if (p.i < p.n && (p.next -= dt) <= 0) { const fast = v > 1.38 && s.rng() < .3, V = this.V(v) * (fast ? 1.4 : 1); if (p.t + LINE / V < (p.eta || 0) + .6) p.next = .08; else { let c; do c = Math.floor(s.rng() * Y.n); while (c === p.last); p.last = c; p.b.push({ c, from: -1, go: 0, q: 0, V, fast }); p.eta = p.t + LINE / V; p.i++; p.next = 2.95 - v * .62 + (Y.K - 3) * .12 + s.rng() * .3; if (fast) s.ev.push({ k: 'whoosh' }); } }
+      for (const b of p.b) { b.q += b.V * dt; const L = spot(Y, b).L; if (b.q < L) continue; b.q -= L; if (b.go < Y.K) { b.from = b.go; b.go = Y.to[b.from][p.sw[b.from]]; } else { b.off = 1; p.out++; const [x, y] = Y.at[b.go]; if (b.go - Y.K === b.c) { p.hit++; ok(s, x - 40, y, '도착!'); } else no(s, x - 60, y, '다른 역이에요'); } } p.b = p.b.filter(b => !b.off); if (p.out >= p.n) G.done(s, .04 + p.hit / p.n * 1.03); } },
   curve: { icon: '⛰️', tell: '위아래로 손잡이를 움직여 바늘을 초록 칸에! 표지를 미리 봐요',
     Y: k => 215 - k * 3.9, open(s, p, v) { p.n = 9; p.th = 12; p.sp = 30; p.d = 0; p.good = 0; p.all = 0; p.tilt = 0; p.slip = 0; p.a = []; let o = 50; for (let i = 0; i < p.n; i++) { let k; do k = pick(s.rng, [30, 45, 60, 80, 90]); while (Math.abs(k - o) < 15); o = k; p.a.push({ k, amp: (k < 40 ? 112 : k < 50 ? 84 : k < 70 ? 46 : 0) * (i % 2 ? 1 : -1) }); } p.a[0] = { k: 50, amp: 0 }; },
     tol: s => 10.4 - s.cfg.v * 2 + s.up.radio, see: s => s.cfg.v > 1.38 ? 470 : 820,
     down(s, p, x, y) { this.move(s, p, x, y); }, move(s, p, x, y) { p.th = clamp((215 - y) / 3.9, 0, 100); },
     step(s, p, dt) { const v = s.cfg.v; p.sp += clamp(p.th - p.sp, -(44 + s.up.brake * 3) * dt, 36 * dt); if (p.t < 1.2) p.sp = Math.max(p.sp, 30); p.d += (105 + p.sp * 3.1) * dt; const i = Math.min(p.n - 1, Math.floor(p.d / SEC)), c = p.a[i], u = p.d / SEC - i, e = p.sp - c.k; p.cur = i; if (u > .16 && i > 0) { p.all += dt; if (Math.abs(e) <= this.tol(s)) { p.good += dt; if (!c.ok && u > .8 && !c.bad) { c.ok = 1; ok(s, RAILX, -60, '부드럽게!'); } } else { c.miss = (c.miss || 0) + dt; if (!c.bad && c.miss > .5) { c.bad = 1; no(s, RAILX, -60, e > 0 ? '너무 빨라요! 기우뚱' : '너무 느려요'); } } } const lean = clamp(e / 40, -.3, 1) * Math.sign(c.amp || 1) * (c.amp ? 1 : .25); p.tilt += (lean - p.tilt) * Math.min(1, dt * 5); if (p.d >= p.n * SEC - 30) G.done(s, .12 + p.good / p.all * 1.02); else if (p.t > 62) G.done(s, p.good / Math.max(1, p.all) * .6); } },
-  stop: { icon: '🛑', tell: '꾹 누르면 달리고, 떼면 브레이크! 정지선에 딱 맞춰 세워요',
-    V: v => 380 + v * 62, dec: (s, p) => (255 + s.cfg.v * 22 + s.up.brake * 10) * (p.wet ? .7 : 1),
+  stop: { icon: '🛑', tell: '꾹 누르면 달리고, 떼면 브레이크! 초록 칸 안에 세워요',
+    // 정지선 앞뒤로 멈춰도 되는 거리. 단계가 오를수록 좁아진다
+    tol: v => clamp(148 - v * 56, 24, 100), V: v => 380 + v * 62, dec: (s, p) => (255 + s.cfg.v * 22 + s.up.brake * 10) * (p.wet ? .7 : 1),
     open(s, p, v) { p.R = 4; p.r = 0; p.pt = 0; p.d = 0; p.sp = 0; p.still = 0; p.gap = 0; this.leg(s, p); }, leg(s, p) { p.from = p.d; p.goal = p.d + 1450 + s.rng() * 650; p.wet = s.cfg.v > 1.38 && (p.r % 2 === 0 || s.rng() < .4); p.went = 0; },
     step(s, p, dt) { const v = s.cfg.v; if (p.gap > 0) { if ((p.gap -= dt) <= 0) { p.gap = 0; if (++p.r >= p.R) return G.done(s, .04 + p.pt / p.R * 1.02); this.leg(s, p); s.hold = null; } return; } const go = !!s.hold; p.sp = go ? Math.min(this.V(v), p.sp + 235 * dt) : Math.max(0, p.sp - this.dec(s, p) * dt); p.d += p.sp * dt; if (go && p.sp > 30) p.went = 1; const e = p.goal - p.d, a = Math.abs(e);
-      if (e < -150) { p.sp = 0; p.gap = 1.1; no(s, NOSE, -60, '정지선을 지나쳤어요'); return; } if (p.sp === 0 && p.went && a < 150) { if ((p.still += dt) < .4) return; p.still = 0; p.gap = 1.25; const q = a < 24 ? 1 : a < 58 ? .88 : a < 98 ? .65 : .4; p.pt += q; if (q > .6) ok(s, NOSE, -60, q === 1 ? '딱 맞췄어요!' : q > .8 ? '잘 세웠어요!' : '조금 어긋났어요'); else no(s, NOSE, -60, e > 0 ? '조금 모자라요' : '조금 지나쳤어요'); } else p.still = 0; if (p.t > 62) G.done(s, p.pt / p.R * .85); } },
+      if (e < -150) { p.sp = 0; p.gap = 1.1; no(s, NOSE, -60, '정지선을 지나쳤어요'); return; } if (p.sp === 0 && p.went && a < 150) { if ((p.still += dt) < .4) return; p.still = 0; p.gap = 1.25; const w = this.tol(v), q = a <= w ? 1 : a < w + 40 ? .6 : .35; p.pt += q; if (q === 1) ok(s, NOSE, -60, a < w * .35 ? '딱 맞췄어요!' : '칸 안에 세웠어요!'); else no(s, NOSE, -60, e > 0 ? '조금 모자라요' : '조금 지나쳤어요'); } else p.still = 0; if (p.t > 62) G.done(s, p.pt / p.R * .85); } },
   door: { icon: '🚪', tell: '손님이 다 내리고 타면 그 문을 톡! 닫아요. 뛰어오면 다시 열어요',
     open(s, p, v) { p.R = 4; p.r = 0; p.wrong = 0; p.late = 0; p.gap = 0; this.come(s, p); }, pace: v => .74 - v * .09, win: s => 3.95 - s.cfg.v * .72 + s.up.radio * .06,
     come(s, p) { const v = s.cfg.v; p.in = .7; p.a = DOORX.map(() => ({ out: Math.floor(s.rng() * 3), in: 1 + Math.floor(s.rng() * 3.4), st: 'open', u: 0, ready: 0, run: 0, slow: v > 1.38 && s.rng() < .3 ? 1 : 0, look: Math.floor(s.rng() * 6) })); },
@@ -65,4 +76,4 @@ const PLAYS = {
       if (p.a.every(d => d.st === 'shut')) { p.gap = 1.3; s.ev.push({ k: 'whoosh' }); } } }
 };
 const G = makeCore({ UPGRADES, ROUNDS, DAYS, PLAYS, more: '끝없는 기찻길', moreTime: 235, endless });
-if (typeof module !== 'undefined') module.exports = { G, PLAYS, NOSE, FORK, STOPS, LEVER, DOORX, SEC, RAILX, spot, lamp, track };
+if (typeof module !== 'undefined') module.exports = { G, PLAYS, NOSE, YARD, stations, side, LEVER, DOORX, SEC, RAILX, spot, lamp, track };
